@@ -30,12 +30,11 @@ EXPORT_STL = True
 EXPORT_DIR = os.path.join(os.path.expanduser("~"), "ReclinerArcade")
 
 # Screws. Every case screw is M3.
-USE_INSERTS = True   # brass heat-set inserts, M3 x D5 x L4, in every hole a case screw threads into
-INSERT_HOLE = 4.4    # hole for the insert, as drawn. Print Insert_Test and use the size that works best
-INSERT_LEN  = 4.0
-PILOT_D     = 2.7    # used instead when USE_INSERTS = False: hole an M3 screw cuts its own thread into
-TAP_D = INSERT_HOLE if USE_INSERTS else PILOT_D
-CLEAR_D     = 3.4    # hole an M3 screw slides through
+INSERT_HOLE = 4.4    # hole for each M3 x D5 x L4 brass heat-set insert, as drawn. Print Insert_Test and use the size that works best
+INSERT_LEN  = 4.0    # every hole a screw threads into gets an insert: never let screws cut threads in printed plastic
+TAP_D = INSERT_HOLE
+CLEAR_D     = 3.4    # hole the shank of a flat-head M3 screw slides through (the countersink centers it)
+PASS_D      = 4.0    # hole a pan-head M3 screw slides through: extra room so the screw finds an insert that sits slightly off
 HEAD_D      = 6.4    # flat-head M3 head
 GAP         = 0.3    # space between parts that fit together
 
@@ -221,7 +220,7 @@ addl += [wbox(min(sx*50.8,sx*52.8),max(sx*50.8,sx*52.8),76,97.5,1,14) for sx in 
 addl += [wcyl(sx*23.5, 172+sf*5.7, 1, 8, 5.2) for sx in SIGNS for sf in SIGNS]             # Raspberry Pi Pico
 addl += [sprism([(1,38),(9.5,38),(9.5,28),(1,19.5)], k(sx*50-4.5), k(sx*50+4.5)) for sx in SIGNS]   # port plate bosses
 base = add(base, [a.common(envelope) for a in addl]).cut(above)
-cuts  = [wcyl(x,f,-1,BASE_H+1,CLEAR_D).fuse(wcyl(x,f,-1,39,7.0)) for x,f in SIDE_COLS]
+cuts  = [wcyl(x,f,-1,BASE_H+1,PASS_D).fuse(wcyl(x,f,-1,39,7.0)) for x,f in SIDE_COLS]
 cuts += [wcyl(x,f,8,20,TAP_D) for x,f in TRAY_COLS]
 cuts += [cyl(DECK,x,y,-DECK_T-14,0,TAP_D) for x,y in DECK_SCREWS]
 cuts += [cyl(BEZ,sx*58,-10,-BEZ_T-11,0,TAP_D) for sx in SIGNS]
@@ -323,7 +322,7 @@ tray = wbox(-55,55,8,72,TZ,TZ+3).fuse(wbox(-67,67,29,69,TZ,TZ+3))
 PX, PF = -10.0, 39.0
 ph = [(PX+a*PI_HOLES[0]/2, PF+b*PI_HOLES[1]/2) for a in SIGNS for b in SIGNS]
 tray = add(tray, [wcyl(x,f,TZ,TZ+8,7) for x,f in ph])
-tray = cut(tray, [wcyl(x,f,TZ-1,TZ+9,PI_SCREW_D).fuse(wcyl(x,f,TZ-1,TZ+2.2,5.4)) for x,f in ph] + [wcyl(x,f,TZ-1,TZ+4,CLEAR_D) for x,f in TRAY_COLS])
+tray = cut(tray, [wcyl(x,f,TZ-1,TZ+9,PI_SCREW_D).fuse(wcyl(x,f,TZ-1,TZ+2.2,5.4)) for x,f in ph] + [wcyl(x,f,TZ-1,TZ+4,PASS_D) for x,f in TRAY_COLS])
 part("Tray", tray, (0,0,-1), GREY)
 
 # ---------------------------------------------------------------- PORT PLATE (blank: cut your own openings)
@@ -342,7 +341,7 @@ zt = -DECK_T-BOSS_H
 for sy in SIGNS:
     joy = joy.fuse(box(DECK,x0-7.5,x0+7.5,*(sorted((y0+sy*(jo-2.4),y0+sy*(jo+.2)))+[jb-4.4,zt])))
     joy = joy.fuse(box(DECK,x0-7.5,x0+7.5,*(sorted((y0+sy*(jo-2.4),y0+sy*31.5))+[zt-3,zt])))
-joy = cut(joy, [cyl(DECK,x,y,zt-6,zt+1,CLEAR_D) for x,y in JOY_S] + [box(DECK,x0+jo-6,x0+jo+3,y0-8,y0+8,jb-2.2,5)])
+joy = cut(joy, [cyl(DECK,x,y,zt-6,zt+1,PASS_D) for x,y in JOY_S] + [box(DECK,x0+jo-6,x0+jo+3,y0-8,y0+8,jb-2.2,5)])
 part("Joystick_Bracket", joy, dirv(DECK,(0,0,-1)), GREY)
 
 # ---------------------------------------------------------------- SWITCH PLATES
@@ -355,7 +354,7 @@ def sm_bracket(switches, screws):
     s += [bar(p, min(switches, key=lambda q: math.dist(p,q)), 8) for p in screws]
     s += [bar(switches[i], switches[i+1], 9) for i in range(len(switches)-1)]
     s = s[0].fuse(s[1:])
-    return cut(s, [cyl(DECK,x,y,z0-1,z1+1,SM_THREAD_D+SM_CLEAR-.3) for x,y in switches] + [cyl(DECK,x,y,z0-1,z1+1,CLEAR_D) for x,y in screws])
+    return cut(s, [cyl(DECK,x,y,z0-1,z1+1,SM_THREAD_D+SM_CLEAR-.3) for x,y in switches] + [cyl(DECK,x,y,z0-1,z1+1,PASS_D) for x,y in screws])
 DN = dirv(DECK,(0,0,-1))
 part("Bracket_CoinStart", sm_bracket([COIN,START], COIN_S), DN, GREY)
 part("Bracket_P1", sm_bracket([P1], P1_S), DN, GREY)
