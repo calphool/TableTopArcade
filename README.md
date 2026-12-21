@@ -2,9 +2,9 @@
 
 A 3D-printable tabletop arcade toy: the **Recliner 7-inch**, a small,
 screw-together two-player cabinet built around a Raspberry Pi 5 and a 7-inch
-LCD.
+LCD, decorated with the **Retrocade** sticker set.
 
-![Rendered design view](DesignView.png)
+![Retrocade concept view](ConceptView.jpg)
 
 ## At a glance
 
@@ -24,7 +24,8 @@ LCD.
 |---|---|
 | `ReclinerArcade.FCMacro` | FreeCAD macro that builds the whole design and exports print-ready STLs. **This is the source of truth.** |
 | `ReclinerArcade.FCStd` | FreeCAD model produced by the macro, saved with FreeCAD 1.1 |
-| `DesignView.png` | Rendered view of the finished cabinet |
+| `ConceptView.jpg` | Concept view of the finished cabinet with Retrocade artwork |
+| `Retrocade stickers.pdf` | Printable sticker set for the sides, bezel, control deck and marquee |
 | `SideView.png` | "7-Inch Fit Check": to-scale side view of the internal layout |
 | `LICENSE` | MIT license |
 
@@ -96,10 +97,34 @@ Press each insert in from the face the screw comes from, before assembly.
 1. Side panels onto the base
 2. Battery, speaker, the tray with the Pi stack, and the Pico
 3. Screen onto the bezel, plug in its cables, then the bezel into the case
-4. The four big buttons (nuts underneath), the small switches in their
-   brackets, and the joystick onto the deck; then the deck onto the base
+4. Apply the deck sticker (see [Stickers](#stickers)), then the four big
+   buttons (nuts underneath), the small switches in their brackets, and the
+   joystick onto the deck; then the deck onto the base
 5. Hood
 6. Back panel and port plate
+
+## Stickers
+
+[`Retrocade stickers.pdf`](<Retrocade stickers.pdf>) holds the artwork, for
+glossy sticker paper on US Letter: an instruction sheet, then one sheet each for
+the left side panel, right side panel, screen bezel, and control deck plus
+marquee.
+
+| Sticker | Size | Notes |
+|---|---|---|
+| Left side panel | 128 × 169 mm | |
+| Right side panel | 128 × 169 mm | |
+| Screen bezel | 134 × 171 mm | Cut out the screen window too |
+| Control deck | 168 × 76 mm | 11 holes and 3 notches along the front edge |
+| Marquee | 124 × 29 mm | Goes on the front of the hood |
+
+- Print at 100% / Actual size, not Fit to page, and check the 100 mm ruler on
+  the first sheet before cutting.
+- Cut on the thin blue line. The art runs 3 mm past it (bleed), so a slightly
+  off cut leaves no white edge. A print shop with a plotter can use the blue
+  line as the cut path.
+- Apply the deck sticker before the buttons, joystick and screws go in. Line it
+  up using the holes and press it down from the middle outward.
 
 ## Internal layout
 
