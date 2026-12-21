@@ -12,7 +12,7 @@ LCD, decorated with the **Retrocade** sticker set.
 |---|---|
 | Screen | [Waveshare 7inch HDMI LCD (H)](https://www.waveshare.com/product/raspberry-pi/7inch-hdmi-lcd-h.htm), the plain version, not "with case"; tilted back 33°, HDMI socket pointing down (touch left unplugged) |
 | Controls | Adafruit 512 joystick breakout, 4 large panel buttons (A–D), small Coin / Start / P1 / P2 panel switches |
-| Compute | Raspberry Pi 5 with Active Cooler, M.2 HAT+ with NVMe SSD |
+| Compute | Raspberry Pi 5 with Active Cooler, Geekworm X1001 with NVMe SSD |
 | Power | Geekworm X1203 UPS board, 12 V DC supply, three 18650 cells in parallel (about 10,000 mAh; see [Battery](#battery)) |
 | Input controller | Raspberry Pi Pico |
 | Audio | Speaker in the base, sound out through floor and side slots |
@@ -65,8 +65,8 @@ Others are tuned for fit on the printer used so far: `INSERT_HOLE` (4.4),
 | Screen | [Waveshare 7inch HDMI LCD (H)](https://www.waveshare.com/product/raspberry-pi/7inch-hdmi-lcd-h.htm) | Plain version, not "with case": the bezel holds the bare board by its four mounting holes |
 | Raspberry Pi 5 | [raspberrypi.com](https://www.raspberrypi.com/products/raspberry-pi-5/) | 4 GB is plenty for retro emulation; 8 GB for headroom |
 | Cooler | [Raspberry Pi Active Cooler](https://www.raspberrypi.com/products/active-cooler/) | Official cooler; don't remove it once fitted |
-| NVMe adapter | [Raspberry Pi M.2 HAT+](https://www.raspberrypi.com/products/m2-hat-plus/) | The **standard** HAT+, not the Compact: its 16 mm spacers let it sit above the Active Cooler, and the Compact doesn't fit over the cooler |
-| NVMe SSD | M.2 2230 or 2242, M-key | Bought separately |
+| NVMe adapter | [Geekworm X1001](https://wiki.geekworm.com/X1001) ([Amazon](https://www.amazon.com/dp/B0CPPGGDQT)) | Mounts **on top** of the Pi on 17 mm spacers, over the Active Cooler; Geekworm lists it as compatible with the X1203. Connects by a 30 mm PCIe ribbon and draws up to 5 W through it; an XH2.54 socket takes extra 5 V if the SSD needs more |
+| NVMe SSD | M.2 M-key, 2230 to 2280 | Bought separately. The X1001 takes all four lengths; 2230 or 2242 keeps the drive well inside the Pi's footprint |
 | UPS / power board | [Geekworm X1203](https://geekworm.com/products/X1203), also sold as [SupTronics X1203](https://thepihut.com/collections/raspberry-pi-power-management-hats/products/suptronics-x1203-ups-add-on-for-raspberry-pi-5) | 85 × 68 mm, mounts **under** the Pi and powers it through spring contacts; 5.1 V, up to 5 A out ([wiki](https://wiki.geekworm.com/X1203)) |
 | Power supply | [Geekworm PSU60](https://geekworm.com/products/psu60), 12 V 5 A, 5.5 × 2.1 mm plug | Plugs into the X1203's DC jack (6–18 V; Geekworm recommends at least 12 V 3 A). The alternative is a 5 V ≥ 5 A USB-C supply into the X1203's own USB-C socket. **Never power the Pi through its own USB-C port** while the X1203 is fitted |
 | Battery cells | Panasonic NCR18650B, unprotected, flat-top, e.g. [Battery Bro](https://batterybro.com/products/panasonic-b-ncr18650b-3400mah-4-8a) or [18650 Battery Store](https://www.18650batterystore.com/collections/18650-batteries/products/panasonic-ncr18650b) | Three cells in parallel ≈ 10,000 mAh. Buy from a dedicated battery shop; fake 18650s are common on general marketplaces |

@@ -97,7 +97,7 @@ def ext(k): return parts[k][1]
 
 # Left column labels
 L = -142
-e = ext("NVMe");    label("NVMe board", "On the M.2 HAT+, above the cooler", L, 128, e.x0+10, (e.y0+e.y1)/2, lx=-48, lz=126)
+e = ext("NVMe");    label("NVMe board", "Geekworm X1001, above the cooler", L, 128, e.x0+10, (e.y0+e.y1)/2, lx=-48, lz=126)
 e = ext("Pi");      label("Raspberry Pi 5", "With Active Cooler", L, 100, e.x0+10, (e.y0+e.y1)/2, lx=-48, lz=98)
 e = ext("X1203");   label("Power board", "Geekworm X1203", L, 72, e.x0+12, (e.y0+e.y1)/2, lx=-48, lz=70)
 e = ext("Tray");    label("Tray", "Raised to 28 mm", L, 44, e.x0+30, (e.y0+e.y1)/2, lx=-48, lz=42)
