@@ -27,6 +27,7 @@ LCD, decorated with the **Retrocade** sticker set.
 | `ConceptView.jpg` | Concept view of the finished cabinet with Retrocade artwork |
 | `Retrocade stickers.pdf` | Printable sticker set for the sides, bezel, control deck and marquee |
 | `SideView.png` | "7-Inch Fit Check": to-scale side view of the internal layout |
+| `tools/sideview.py` | Redraws `SideView.png` from the macro: `freecadcmd -c "exec(open('tools/sideview.py').read())"` |
 | `LICENSE` | MIT license |
 
 ## Building the model
@@ -162,12 +163,13 @@ marquee.
 
 ![Side view fit check](SideView.png)
 
-Key layout decisions, from the fit check (part thicknesses are estimates):
+The side view is a section through the middle of the case, drawn to scale from
+the FreeCAD model. Key layout decisions (part thicknesses are estimates):
 
 - The electronics stack sits at the back of the base: battery pack on the
   bottom, then the X1203 power board, the Pi 5 with its active cooler, and the
-  NVMe board above the cooler. (`SideView.png` predates the taller 18650
-  battery; the stack now sits about 9 mm higher.)
+  NVMe board above the cooler. The tray sits at 28 mm to clear the three
+  18650 cells.
 - Cool air comes in through side slots in the base; warm air exits through
   vents in the back panel.
 - The speaker sits in the base between the electronics stack and the screen.
