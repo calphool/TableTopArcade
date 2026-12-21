@@ -1,0 +1,458 @@
+# -*- coding: utf-8 -*-
+# ReclinerArcade.FCMacro
+# Screw-together tabletop arcade case: 7" screen, Raspberry Pi 5, two-player deck.
+# Run it from Macro > Macros... in FreeCAD. All sizes are millimeters.
+#
+# It makes: the assembled case (one object per printed part), mock-ups of the
+# electronics (do not print those), and one STL per part, already turned the
+# right way up for printing, in EXPORT_DIR.
+
+#
+# SCREWS (all into M3 x D5 x L4 brass heat-set inserts: 39 inserts)
+#   M3 x 10 flat head  19   bezel 4, deck 5, hood 4, back 4, port plate 2
+#   M3 x 6  pan head    6   small switch brackets (up into the deck)
+#   M3 x 8  pan head   10   screen 4, tray 4, joystick bracket 2
+#   M3 x 12 pan head    4   side panels, from underneath the base
+#   Press each insert in from the face the screw comes from, before assembly.
+#   M2.5 spacers and screws for the Pi / X1203 stack, M2 x 5 (4) for the Pico
+#
+# PUT IT TOGETHER IN THIS ORDER
+#   1 side panels onto base   2 battery, speaker, tray with the Pi stack, Pico
+#   3 screen onto bezel, plug in its cables, bezel into the case
+#   4 the four big buttons (nuts underneath), the small switches in their brackets and joystick onto the deck, then the deck onto the base
+#   5 hood   6 back panel and port plate
+import os, math
+import FreeCAD as App
+import Part
+
+# ---------------------------------------------------------------- SETTINGS
+EXPORT_STL = True
+EXPORT_DIR = os.path.join(os.path.expanduser("~"), "ReclinerArcade")
+
+# Screws. Every case screw is M3.
+USE_INSERTS = True   # brass heat-set inserts, M3 x D5 x L4, in every hole a case screw threads into
+INSERT_HOLE = 4.4    # hole for the insert, as drawn. Print Insert_Test and use the size that works best
+INSERT_LEN  = 4.0
+PILOT_D     = 2.7    # used instead when USE_INSERTS = False: hole an M3 screw cuts its own thread into
+TAP_D = INSERT_HOLE if USE_INSERTS else PILOT_D
+CLEAR_D     = 3.4    # hole an M3 screw slides through
+HEAD_D      = 6.4    # flat-head M3 head
+GAP         = 0.3    # space between parts that fit together
+
+# Screen: Waveshare 7inch HDMI LCD (H), turned so its HDMI socket points down
+SCR_HOLES_S = 156.9  # mounting holes, long way   (from Waveshare's drawing)
+SCR_HOLES_X = 114.96 # mounting holes, short way  (from Waveshare's drawing)
+SCR_OPEN_S  = 155.5  # window in the bezel, long way
+SCR_OPEN_X  = 87.5   # window in the bezel, short way
+SCR_SHIFT_X = 2.6    # picture is this far right of the board center   ** MEASURE **
+SCR_SHIFT_S = 0.7    # picture is this far above the board center      ** MEASURE **
+SCR_STAND   = 4.9    # front of glass to front of circuit board        ** MEASURE **
+
+# Joystick: Adafruit 512 breakout
+JOY_BOARD   = 38.1   # square board
+JOY_PCB     = 1.6
+JOY_H       = 13.0   # underside of deck to top of joystick board      ** MEASURE **
+JOY_HOLE_D  = 22.0   # opening in the deck
+JOY_SHAFT   = (3.3, 4.3)  # shaft the ball top presses onto            ** MEASURE **
+BALL_D      = 16.0
+
+# The four big buttons: panel switches held by their own hex nut under the deck
+BTN_SHAFT_D = 15.0   # threaded shaft
+BTN_CLEAR   = 1.4    # added to the hole so the shaft drops in (1.4 tested on your printer)
+BTN_CAP_D   = 19.5   # cap that sits on top of the deck
+BTN_TOP_D   = 12.0
+BTN_NUT_D   = 21.0   # nut, corner to corner
+BTN_NUT_H   = 3.0
+BTN_BODY    = 14.0   # underside of cap to bottom of shaft (nut 3 + exposed shaft 11)
+BTN_LUG     = 5.0
+BTN_SPACING = 23.0   # center to center between neighbors; leaves 2 mm between nut corners
+
+# Small buttons (Coin, Start, P1, P2): panel switches pushed up through a bracket
+# under the deck and held there by their own nut, so only the cap shows.
+SM_THREAD_D = 6.5    # threaded part
+SM_THREAD_H = 5.0    # top of the collar to top of the thread
+SM_CAP_TOP  = 11.5   # top of the collar to top of the cap   ** MEASURE ** (your drawing's parts add to 25 mm, you measured 27 overall)
+SM_CAP_D    = 5.5
+SM_COLLAR_D = 9.0
+SM_COLLAR_H = 1.5
+SM_BASE     = (7.0, 7.0)  # body below the collar: diameter, length
+SM_LUG      = 5.0
+SM_NUT      = (10.5, 1.5) # nut, corner to corner, and thickness
+SM_PROTRUDE = 2.5    # how far the cap stands above the deck
+SM_CLEAR    = 1.6    # added to the cap and thread sizes for their holes (1 mm more than first tried)
+SM_PLATE_T  = 2.5    # bracket thickness; with the nut this must not exceed SM_THREAD_H
+
+# Battery space (length, width, height). The pack itself is still to be chosen.
+BATT        = (110.0, 60.0, 12.0)
+
+# Raspberry Pi 5 / Geekworm X1203 stack
+PI_HOLES    = (58.0, 49.0)
+PI_SCREW_D  = 2.8
+
+# ---------------------------------------------------------------- SHAPE OF THE CASE
+WALL, FLOOR, DECK_T, BEZ_T, SIDE_T, PANEL_T = 3.0, 3.0, 4.0, 4.0, 5.0, 3.0
+BASE_H  = 47.0
+F_DECK  = 128.0      # where the control deck starts, measured from the back
+F_FRONT = 208.0
+SLOPE   = 0.225      # deck slope
+TILT    = math.radians(33)
+SCR_L   = 172.0
+PLAN = [(-75,0),(75,0),(75,124),(87,196),(77,208),(-77,208),(-87,196),(-75,124)]
+
+# deck layout: x from center, y up the slope from the deck's middle (f = 173)
+STICK = (-54.0, 1.0)
+DPAD  = (43.5, 1.0)        # moved in so its margin to the edge matches the joystick's
+DPAD_R = BTN_SPACING/math.sqrt(2)    # each big button's distance from the middle of the +
+P1 = (STICK[0]+26, DPAD[1]-22.5)            # level with P2, and far enough right to clear the joystick bracket
+P2 = (DPAD[0]+22.5, DPAD[1]-22.5)        # 45 degrees down-right of the button cluster
+COIN, START = (-9.0, 23.0), (9.0, 23.0)
+DECK_SCREWS = [(-67,30),(67,30),(-75,-31),(75,-31),(0,-31)]
+
+BOSS_H = 5.8          # deck underside to the joystick bracket's screw tabs
+SM_COLLAR_Z = SM_PROTRUDE - SM_CAP_TOP     # top of a small switch's collar, measured from the deck top
+SM_PLATE_TOP = SM_COLLAR_Z + SM_PLATE_T
+assert SM_PLATE_T + SM_NUT[1] <= SM_THREAD_H, 'bracket plus nut is longer than the switch thread'
+PLATE_T = 4.0
+
+# ---------------------------------------------------------------- HELPERS
+def V(x, f, z):                       # f = distance forward from the back of the case
+    return App.Vector(x, -f, z)
+
+def w(z):                             # half width of the tower at height z
+    return 74.0 - 4.5/201.25*(z - 20.0)
+
+def frame(origin, ex, ey):
+    ex, ey = App.Vector(*ex), App.Vector(*ey)
+    ez = ex.cross(ey)
+    return App.Placement(App.Matrix(ex.x,ey.x,ez.x,origin.x, ex.y,ey.y,ez.y,origin.y,
+                                    ex.z,ey.z,ez.z,origin.z, 0,0,0,1))
+
+WORLD = App.Placement()
+BEZ  = frame(V(0,126,47), (1,0,0), (0, math.sin(TILT), math.cos(TILT)))      # y up the screen, z out of it
+_a   = math.atan(SLOPE)
+DECK = frame(V(0,173,BASE_H-45*SLOPE), (1,0,0), (0, math.cos(_a), math.sin(_a)))  # y to the back, z up
+def bz(s, d):                         # bezel coordinates to (f, z)
+    return (126 - math.sin(TILT)*s + math.cos(TILT)*d, 47 + math.cos(TILT)*s + math.sin(TILT)*d)
+
+ST = bz(SCR_L, 0)
+MB = (ST[0] + math.cos(TILT)*32, ST[1] - 1.0)
+MT = (MB[0] - 0.35*31, MB[1] + 31)
+BT = (9.0, MT[1] - 5.0)
+_b = math.atan2(BT[0], BT[1]-20.0)
+def fback(z): return (z-20.0)*math.tan(_b)
+BACK = frame(V(0,fback(47),47), (1,0,0), (0,-math.sin(_b),math.cos(_b)))     # y up, z into the case
+_g = math.atan2(MT[1]-BT[1], MT[0]-BT[0])
+TOP  = frame(V(0,MT[0],MT[1]), (1,0,0), (0,math.cos(_g),-math.sin(_g)))      # y to the back, z up
+
+def put(shape, fr):
+    s = shape.copy(); s.Placement = fr.multiply(s.Placement); return s
+def box(fr, x0, x1, y0, y1, z0, z1):
+    return put(Part.makeBox(x1-x0, y1-y0, z1-z0, App.Vector(x0,y0,z0)), fr)
+def wbox(x0, x1, f0, f1, z0, z1):
+    return Part.makeBox(x1-x0, f1-f0, z1-z0, App.Vector(x0,-f1,z0))
+def cyl(fr, x, y, z0, z1, d):
+    return put(Part.makeCylinder(d/2.0, z1-z0, App.Vector(x,y,z0)), fr)
+def wcyl(x, f, z0, z1, d):
+    return Part.makeCylinder(d/2.0, z1-z0, V(x,f,z0))
+def cone(fr, x, y, z0, z1, d0, d1):
+    return put(Part.makeCone(d0/2.0, d1/2.0, z1-z0, App.Vector(x,y,z0)), fr)
+def csk(fr, x, y, top, thick):        # flat-head screw hole, head at 'top', going down
+    h = (HEAD_D-CLEAR_D)/2.0
+    return cyl(fr,x,y,top-thick-1,top+1,CLEAR_D).fuse(cone(fr,x,y,top-h,top,CLEAR_D,HEAD_D)).fuse(cyl(fr,x,y,top,top+1,HEAD_D))
+def prism(pts, z0, z1, fr=WORLD):     # flat outline pushed along z
+    p = [App.Vector(a,b,z0) for a,b in pts]
+    return put(Part.Face(Part.makePolygon(p+[p[0]])).extrude(App.Vector(0,0,z1-z0)), fr)
+def sprism(pts, xa, xb):              # side outline in (f, z), from x = xa(z) to x = xb(z)
+    p = [V(-130,f,z) for f,z in pts]
+    body = Part.Face(Part.makePolygon(p+[p[0]])).extrude(App.Vector(260,0,0))
+    z0, z1 = min(z for f,z in pts)-1, max(z for f,z in pts)+1
+    q = [App.Vector(xa(z0),300,z0), App.Vector(xb(z0),300,z0), App.Vector(xb(z1),300,z1), App.Vector(xa(z1),300,z1)]
+    return body.common(Part.Face(Part.makePolygon(q+[q[0]])).extrude(App.Vector(0,-600,0)))
+def edge(s, kind, r, pick):           # round or bevel edges; keeps the plain shape if FreeCAD can't do it
+    ed = [e for e in s.Edges if pick(e)]
+    try:
+        t = getattr(s, kind)(r, ed)
+        if t.isValid() and len(t.Solids) == len(s.Solids) and 0.8*s.Volume < t.Volume < s.Volume: return t
+    except Exception: pass
+    App.Console.PrintWarning("Skipped one edge finish (%s)\n" % kind)
+    return s
+def upright(e, n=50): return len(e.Vertexes) == 2 and abs(e.Vertexes[0].Z-e.Vertexes[1].Z) > n
+def add(s, items):
+    return s.fuse(list(items)) if items else s
+def cut(s, items):
+    return s.cut(list(items)) if items else s
+def k(c): return lambda z: c
+
+PARTS, MOCK = [], []
+def part(name, shape, down, color, qty=1):
+    """down = direction (in the assembled case) that should face the print bed"""
+    s = shape.removeSplitter()
+    if len(s.Solids) == 1: s = s.Solids[0]
+    PARTS.append((name, s, App.Vector(*down), color, qty))
+def mock(name, shape, color): MOCK.append((name, shape, color))
+def dirv(fr, v): return fr.Rotation.multVec(App.Vector(*v))
+
+BODY, ORANGE, CREAM, GREY = (.14,.15,.18), (.93,.35,.14), (.97,.92,.78), (.55,.57,.6)
+SIGNS = (-1, 1)
+
+# ---------------------------------------------------------------- BASE
+plan = [(x,-f) for x,f in PLAN]
+outer = prism(plan, 0, 60)
+outer = edge(outer, "makeFillet", 2.5, upright)
+off = Part.Face(Part.makePolygon([App.Vector(x,y,0) for x,y in plan+[plan[0]]])).makeOffset2D(-WALL, join=2)
+inner = off.extrude(App.Vector(0,0,60)); inner.translate(App.Vector(0,0,FLOOR))
+zf = lambda f: BASE_H - (f-F_DECK)*SLOPE
+under = DECK_T/math.cos(_a)
+above = sprism([(-5,BASE_H),(F_DECK,BASE_H),(F_DECK,zf(F_DECK)-under),(220,zf(220)-under),(220,90),(-5,90)], k(-100), k(100))
+envelope = outer.cut(above)
+base = outer.cut(inner)
+SIDE_COLS = [(sx*62, f) for sx in SIGNS for f in (14, 85)]
+TRAY_COLS = [(sx*62, f) for sx in SIGNS for f in (36, 62)]
+addl  = [wcyl(x,f,0,BASE_H,11) for x,f in SIDE_COLS]
+addl += [wcyl(x,f,0,19,9) for x,f in TRAY_COLS]
+addl += [cyl(DECK,x,y,-70,0,9) for x,y in DECK_SCREWS]
+for sx in SIGNS:                      # posts the bottom of the bezel screws to
+    a,b,c = bz(-3,-BEZ_T-.2), bz(-17,-BEZ_T-.2), bz(-3,-17)
+    addl.append(sprism([a,c,(c[0],1),(b[0],1),b], k(min(sx*54,sx*62)), k(max(sx*54,sx*62))))
+L, W_, H_ = BATT
+addl += [wbox(-50,50,6+W_+1,6+W_+3,1,10)] + [wbox(min(sx*(L/2+.8),sx*(L/2+2.3)),max(sx*(L/2+.8),sx*(L/2+2.3)),44,54,1,10) for sx in SIGNS]
+addl += [wbox(-50,50,73.6,75.6,1,14), wbox(-50,50,97.8,99.8,1,14)]                        # speaker fence
+addl += [wbox(min(sx*50.8,sx*52.8),max(sx*50.8,sx*52.8),76,97.5,1,14) for sx in SIGNS]
+addl += [wcyl(sx*23.5, 172+sf*5.7, 1, 8, 5.2) for sx in SIGNS for sf in SIGNS]             # Raspberry Pi Pico
+addl += [sprism([(1,38),(9.5,38),(9.5,28),(1,19.5)], k(sx*50-4.5), k(sx*50+4.5)) for sx in SIGNS]   # port plate bosses
+base = add(base, [a.common(envelope) for a in addl]).cut(above)
+cuts  = [wcyl(x,f,-1,BASE_H+1,CLEAR_D).fuse(wcyl(x,f,-1,39,7.0)) for x,f in SIDE_COLS]
+cuts += [wcyl(x,f,8,20,TAP_D) for x,f in TRAY_COLS]
+cuts += [cyl(DECK,x,y,-DECK_T-14,0,TAP_D) for x,y in DECK_SCREWS]
+cuts += [cyl(BEZ,sx*58,-10,-BEZ_T-11,0,TAP_D) for sx in SIGNS]
+cuts += [wcyl(sx*23.5,172+sf*5.7,3.5,9,1.7) for sx in SIGNS for sf in SIGNS]
+cuts += [wbox(-44,44,-1,WALL+.5,22,60)]
+cuts += [Part.makeCylinder(TAP_D/2, 10, V(sx*50,-1,32), App.Vector(0,-1,0)) for sx in SIGNS]
+cuts += [wbox(-41+i*10,-36+i*10,102,113,-1,FLOOR+1) for i in range(8)]                     # sound, floor
+for sx in SIGNS:
+    cuts += [wbox(min(sx*60,sx*80),max(sx*60,sx*80),101+i*5,103.5+i*5,14,36) for i in range(5)]  # sound, sides
+    cuts += [wbox(min(sx*70,sx*80),max(sx*70,sx*80),25+i*7,28+i*7,24,40) for i in range(7)]      # cool air in
+cuts += [wcyl(x,f,-1,1,13) for x,f in [(-62,50),(62,50),(-70,180),(70,180)]]               # stick-on feet
+base = cut(base, cuts)
+part("Base", base, (0,0,-1), BODY)
+
+# ---------------------------------------------------------------- CONTROL DECK
+deck = prism(plan, -20, 90)
+deck = edge(deck, "makeFillet", 2.5, lambda e: upright(e,90) and e.Vertexes[0].Y < -190)
+deck = deck.common(box(DECK,-120,120,-60,80,-DECK_T,0)).cut(wbox(-120,120,-10,F_DECK+.2,-30,100))
+deck = deck.cut(box(BEZ,-120,120,-30,30,-20,.3))
+buttons = [(DPAD[0],DPAD[1]-DPAD_R),(DPAD[0]+DPAD_R,DPAD[1]),(DPAD[0]-DPAD_R,DPAD[1]),(DPAD[0],DPAD[1]+DPAD_R)]
+small = [COIN, START, P1, P2]
+JOY_S  = [(STICK[0],STICK[1]+27),(STICK[0],STICK[1]-27)]
+COIN_S = [(-20,23),(20,23)]
+P1_S   = [(P1[0]+11,P1[1]),(P1[0],P1[1]+11)]
+P2_S   = [(P2[0]+11,P2[1]),(P2[0]-7,P2[1]-7)]
+SM_S = COIN_S+P1_S+P2_S
+bosses = JOY_S
+deck = add(deck, [cyl(DECK,x,y,-DECK_T-BOSS_H,-DECK_T+.5,9) for x,y in bosses]
+               + [cyl(DECK,STICK[0]+a*16.3,STICK[1]+b*16.3,-DECK_T-JOY_H+.1,-DECK_T+.5,4.5) for a in SIGNS for b in SIGNS])
+deck = cut(deck, [cyl(DECK,x,y,-DECK_T-BOSS_H-1,-1.5,TAP_D) for x,y in bosses]
+               + [cyl(DECK,STICK[0],STICK[1],-9,1,JOY_HOLE_D)]
+               + [cyl(DECK,x,y,-9,1,BTN_SHAFT_D+BTN_CLEAR) for x,y in buttons]
+               + [cyl(DECK,x,y,-9,1,SM_CAP_D+SM_CLEAR) for x,y in small]
+               + [cyl(DECK,x,y,-DECK_T-1,-DECK_T+1,SM_THREAD_D+SM_CLEAR) for x,y in small]       # room for the switch's shoulder
+               + [csk(DECK,x,y,0,DECK_T) for x,y in DECK_SCREWS])
+deck = add(deck, [cyl(DECK,x,y,SM_PLATE_TOP,-DECK_T+.5,9) for x,y in SM_S])
+deck = cut(deck, [cyl(DECK,x,y,SM_PLATE_TOP-1,-1.2,TAP_D) for x,y in SM_S])   # insert holes, 1.2 mm short of the top
+part("Deck", deck, dirv(DECK,(0,0,1)), ORANGE)
+
+# ---------------------------------------------------------------- SIDE PANELS
+ff = 138.6                              # front foot of the side panel
+side_o = [(fback(BASE_H),BASE_H+.1),(F_DECK,BASE_H+.1),(ff,zf(ff)+.1),MB,MT,BT]
+for sx, name in ((-1,"Side_Left"),(1,"Side_Right")):
+    s = sprism(side_o, (lambda z: w(z)-SIDE_T) if sx>0 else (lambda z: -w(z)), w if sx>0 else (lambda z: -(w(z)-SIDE_T)))
+    s = edge(s, "makeChamfer", 0.8, lambda e: all(abs(abs(p.X)-w(p.Z)) < 1e-4 for p in e.Vertexes))
+    def X(a, z): return sorted((sx*a, sx*(w(z)-2)))
+    blocks = [wbox(*(X(55.5,60)+[f-7,f+7,BASE_H+.1,57])) for f in (14,85)]
+    blocks += [box(BACK,*(X(51,z)+[z-47-7,z-47+7,PANEL_T+.2,13])) for z in (72,165)]
+    blocks += [box(BEZ,*(X(51,200)+[174,187,-14,-BEZ_T-.2]))]
+    blocks += [box(TOP,*(X(51,210)+[5,26,-12,-PANEL_T-.2]))]
+    s = add(s, blocks)
+    holes  = [wcyl(sx*62,f,BASE_H-1,BASE_H+8.6,TAP_D) for f in (14,85)]
+    holes += [cyl(BACK,sx*58,z-47,0,12,TAP_D) for z in (72,165)]
+    holes += [cyl(BEZ,sx*57,180,-13,0,TAP_D)]
+    holes += [cyl(TOP,sx*57,y,-11.2,0,TAP_D) for y in (10,21)]
+    s = cut(s, holes)
+    t = math.atan(4.5/201.25)
+    part(name, s, (sx*math.cos(t),0,math.sin(t)), CREAM)
+
+# ---------------------------------------------------------------- BEZEL (screen frame)
+S0, S1 = -16.0, 187.0
+hw = lambda s: w(47+math.cos(TILT)*s)-SIDE_T-GAP
+bezel = prism([(-hw(S0),S0),(hw(S0),S0),(hw(S1),S1),(-hw(S1),S1)], -BEZ_T, 0, BEZ)
+cs = SCR_L/2 + SCR_SHIFT_S
+ox, os_ = SCR_OPEN_X/2, SCR_OPEN_S/2
+def rect(a, b, z):
+    p = [App.Vector(x,y,z) for x,y in ((-a,cs-b),(a,cs-b),(a,cs+b),(-a,cs+b))]
+    return Part.makePolygon(p+[p[0]])
+window = Part.makeLoft([rect(ox,os_,-BEZ_T-1),rect(ox,os_,-1.5)],True).fuse(Part.makeLoft([rect(ox,os_,-1.5),rect(ox+2,os_+2,.5)],True))
+scr_h = [(-SCR_SHIFT_X+a*SCR_HOLES_X/2, SCR_L/2+b*SCR_HOLES_S/2) for a in SIGNS for b in SIGNS]
+bezel = bezel.cut(put(window,BEZ))
+bezel = add(bezel, [cyl(BEZ,x,y,-BEZ_T-SCR_STAND,-BEZ_T+.5,9) for x,y in scr_h])
+bezel = cut(bezel, [cyl(BEZ,x,y,-BEZ_T-SCR_STAND-1,-1.0,TAP_D) for x,y in scr_h]
+                 + [csk(BEZ,sx*58,-10,0,BEZ_T) for sx in SIGNS] + [csk(BEZ,sx*57,180,0,BEZ_T) for sx in SIGNS])
+part("Bezel", bezel, dirv(BEZ,(0,0,1)), (.09,.09,.11))
+
+# ---------------------------------------------------------------- HOOD (title panel and top)
+sl = (MT[1]-BT[1])/(MT[0]-BT[0]); fx = lambda z: MB[0]-.35*(z-MB[1])
+A0, A1 = bz(SCR_L,.25), bz(SCR_L+3.6,.25)
+fi = fx(MT[1]-3.3)-3.2
+hood_o = [A0, MB, MT, BT, (BT[0]+.15,BT[1]-PANEL_T), (fi, MT[1]-sl*(MT[0]-fi)-PANEL_T), (fx(MB[1]+3)-3.2,MB[1]+3), A1]
+hx = lambda z: w(z)-SIDE_T-GAP
+hood = sprism(hood_o, lambda z: -hx(z), hx)
+hood = cut(hood, [csk(TOP,sx*57,y,0,PANEL_T) for sx in SIGNS for y in (10,21)])
+part("Hood", hood, (0,-math.cos(math.atan(.35)),math.sin(math.atan(.35))), CREAM)
+
+# ---------------------------------------------------------------- BACK PANEL
+h1 = (BT[1]-PANEL_T-.5-47)/math.cos(_b)
+bw = lambda y: w(47+y)-SIDE_T-GAP
+back = prism([(-bw(0),.2),(bw(0),.2),(bw(h1),h1),(-bw(h1),h1)], 0, PANEL_T, BACK)
+back = cut(back, [cyl(BACK,sx*58,z-47,-1,PANEL_T+1,CLEAR_D).fuse(cone(BACK,sx*58,z-47,0,(HEAD_D-CLEAR_D)/2,HEAD_D,CLEAR_D)) for sx in SIGNS for z in (72,165)]
+              + [box(BACK,x0,x0+36,14+i*7,17.5+i*7,-1,PANEL_T+1) for i in range(9) for x0 in (-39,3)]
+              + [box(BACK,x0,x0+36,122+i*7,125.5+i*7,-1,PANEL_T+1) for i in range(5) for x0 in (-39,3)])
+part("Back", back, dirv(BACK,(0,0,-1)), BODY)
+
+# ---------------------------------------------------------------- ELECTRONICS TRAY (over the battery)
+TZ = 19.0
+tray = wbox(-55,55,8,72,TZ,TZ+3).fuse(wbox(-67,67,29,69,TZ,TZ+3))
+PX, PF = -10.0, 39.0
+ph = [(PX+a*PI_HOLES[0]/2, PF+b*PI_HOLES[1]/2) for a in SIGNS for b in SIGNS]
+tray = add(tray, [wcyl(x,f,TZ,TZ+8,7) for x,f in ph])
+tray = cut(tray, [wcyl(x,f,TZ-1,TZ+9,PI_SCREW_D).fuse(wcyl(x,f,TZ-1,TZ+2.2,5.4)) for x,f in ph] + [wcyl(x,f,TZ-1,TZ+4,CLEAR_D) for x,f in TRAY_COLS])
+part("Tray", tray, (0,0,-1), GREY)
+
+# ---------------------------------------------------------------- PORT PLATE (blank: cut your own openings)
+port = wbox(-57,57,-2.4,0,19,46.9)
+port = cut(port, [Part.makeCylinder(CLEAR_D/2,6,V(sx*50,-4,32),App.Vector(0,-1,0)).fuse(Part.makeCone(HEAD_D/2,CLEAR_D/2,1.5,V(sx*50,-2.4,32),App.Vector(0,-1,0))) for sx in SIGNS])
+part("Port_Plate", port, (0,1,0), BODY)
+
+# ---------------------------------------------------------------- JOYSTICK BRACKET
+jz = -DECK_T-JOY_H                      # top of joystick board
+jo, jp = JOY_BOARD/2+2.4, JOY_BOARD/2+.25
+x0, y0 = STICK
+jb = jz-JOY_PCB                         # underside of joystick board
+joy = box(DECK,x0-jo,x0+jo,y0-jo,y0+jo,jb-4.4,jz-.4)
+joy = joy.cut(box(DECK,x0-jp,x0+jp,y0-jp,y0+jp,jb-.1,5)).cut(box(DECK,x0-jp+2,x0+jp-2,y0-jp+2,y0+jp-2,jb-2.2,5))
+zt = -DECK_T-BOSS_H
+for sy in SIGNS:
+    joy = joy.fuse(box(DECK,x0-7.5,x0+7.5,*(sorted((y0+sy*(jo-2.4),y0+sy*(jo+.2)))+[jb-4.4,zt])))
+    joy = joy.fuse(box(DECK,x0-7.5,x0+7.5,*(sorted((y0+sy*(jo-2.4),y0+sy*31.5))+[zt-3,zt])))
+joy = cut(joy, [cyl(DECK,x,y,zt-6,zt+1,CLEAR_D) for x,y in JOY_S] + [box(DECK,x0+jo-6,x0+jo+3,y0-8,y0+8,jb-2.2,5)])
+part("Joystick_Bracket", joy, dirv(DECK,(0,0,-1)), GREY)
+
+# ---------------------------------------------------------------- SWITCH PLATES
+def sm_bracket(switches, screws):
+    z0, z1 = SM_COLLAR_Z, SM_PLATE_TOP
+    def bar(a, b, wd):
+        dx, dy = b[0]-a[0], b[1]-a[1]; L = math.hypot(dx, dy); nx, ny = -dy/L*wd/2, dx/L*wd/2
+        return prism([(a[0]+nx,a[1]+ny),(b[0]+nx,b[1]+ny),(b[0]-nx,b[1]-ny),(a[0]-nx,a[1]-ny)], z0, z1, DECK)
+    s = [cyl(DECK,x,y,z0,z1,12) for x,y in switches] + [cyl(DECK,x,y,z0,z1,8) for x,y in screws]
+    s += [bar(p, min(switches, key=lambda q: math.dist(p,q)), 8) for p in screws]
+    s += [bar(switches[i], switches[i+1], 9) for i in range(len(switches)-1)]
+    s = s[0].fuse(s[1:])
+    return cut(s, [cyl(DECK,x,y,z0-1,z1+1,SM_THREAD_D+SM_CLEAR-.3) for x,y in switches] + [cyl(DECK,x,y,z0-1,z1+1,CLEAR_D) for x,y in screws])
+DN = dirv(DECK,(0,0,-1))
+part("Bracket_CoinStart", sm_bracket([COIN,START], COIN_S), DN, GREY)
+part("Bracket_P1", sm_bracket([P1], P1_S), DN, GREY)
+part("Bracket_P2", sm_bracket([P2], P2_S), DN, GREY)
+
+# ---------------------------------------------------------------- CAPS AND BALL TOP
+UP = dirv(DECK,(0,0,1))
+ball = put(Part.makeSphere(BALL_D/2, App.Vector(x0,y0,14)), DECK).fuse(cyl(DECK,x0,y0,-4,12,9))
+ball = ball.cut(box(DECK,x0-JOY_SHAFT[0]/2,x0+JOY_SHAFT[0]/2,y0-JOY_SHAFT[1]/2,y0+JOY_SHAFT[1]/2,-5,4))
+part("Ball_Top", ball, DN, (.85,.16,.1))
+
+# ---------------------------------------------------------------- INSERT TEST (print this first)
+# Five posts with holes of 4.0, 4.2, 4.4, 4.6 and 4.8 mm; the notches in the base count up from 4.0.
+sizes = [4.0, 4.2, 4.4, 4.6, 4.8]
+coupon = Part.makeBox(62, 14, 2)
+for i, d in enumerate(sizes):
+    post = Part.makeCylinder(4.5, 8, App.Vector(7+12*i, 7, 0)).cut(Part.makeCylinder(d/2, 7, App.Vector(7+12*i, 7, 1.01)))
+    coupon = coupon.fuse(post)
+    for j in range(i+1): coupon = coupon.cut(Part.makeBox(.8, 2.5, 3, App.Vector(3.5+12*i+1.6*j, -.01, -.5)))
+coupon.translate(App.Vector(-31, 260, 0))     # sits apart from the case
+part("Insert_Test", coupon, (0,0,-1), GREY)
+
+# ---------------------------------------------------------------- MOCK-UPS (for checking the fit, do not print)
+bx = -SCR_SHIFT_X; b0 = SCR_L/2
+pf = -BEZ_T-SCR_STAND                   # front of the screen's circuit board
+glass = box(BEZ,bx-50,bx+50,b0-82.5,b0+82.5,pf,-BEZ_T-.02)
+pcb = box(BEZ,bx-53.48,bx+53.48,b0-82.45,b0+82.45,pf-2,pf-.02)
+for x,y in scr_h: pcb = pcb.fuse(box(BEZ,*(sorted((x-4.6*(1 if x>0 else -1)*-1, bx+(53 if x>0 else -53)))+[y-4,y+4,pf-2,pf-.02])))
+parts_back = box(BEZ,bx-50,bx+50,b0-80,b0+80,pf-9,pf-2)
+mock("Screen", glass.cut([cyl(BEZ,x,y,pf-1,0,8.2) for x,y in scr_h]).fuse(pcb).fuse(parts_back), (.12,.35,.75))
+mock("HDMI_Plug", box(BEZ,25,48,b0-82.5-28,b0-82.5,pf-12,pf-2), (.7,.7,.72))
+mock("Battery", wbox(-L/2,L/2,6,6+W_,FLOOR+.2,FLOOR+.2+H_), (.95,.45,.1))
+mock("X1203", wbox(-42.5,42.5,PF-34,PF+34,TZ+8.1,TZ+16), (.4,.25,.6))
+mock("Raspberry_Pi_5", wbox(-42.5,42.5,PF-28,PF+28,TZ+18,TZ+36), (.1,.5,.3))
+mock("NVMe_Board", wbox(-42.5,42.5,PF-28,PF+28,TZ+37,TZ+42), (.1,.1,.1))
+mock("Speaker", wbox(-50,50,76.2,97.2,FLOOR+.1,FLOOR+45.1), (.4,.4,.42))
+def hexnut(x, y, z0, z1):
+    a = [math.radians(60*i) for i in range(6)]
+    return prism([(x+BTN_NUT_D/2*math.cos(t), y+BTN_NUT_D/2*math.sin(t)) for t in a], z0, z1, DECK)
+big = []
+for x,y in buttons:
+    b = cyl(DECK,x,y,0.01,3,BTN_CAP_D).fuse([cyl(DECK,x,y,2,6,BTN_TOP_D), cyl(DECK,x,y,-BTN_BODY,1,BTN_SHAFT_D),
+        hexnut(x,y,-DECK_T-BTN_NUT_H,-DECK_T-.01)] + [box(DECK,x+a*3.5-1.25,x+a*3.5+1.25,y-.4,y+.4,-BTN_BODY-BTN_LUG,-BTN_BODY+1) for a in SIGNS])
+    big.append(b)
+smalls = []
+for x,y in small:
+    z = SM_COLLAR_Z
+    a6 = [math.radians(60*i) for i in range(6)]
+    nut = prism([(x+SM_NUT[0]/2*math.cos(t), y+SM_NUT[0]/2*math.sin(t)) for t in a6], SM_PLATE_TOP+.01, SM_PLATE_TOP+SM_NUT[1], DECK)
+    sw = cyl(DECK,x,y,z+SM_CAP_TOP-3,z+SM_CAP_TOP,SM_CAP_D).fuse([cyl(DECK,x,y,z+SM_THREAD_H,z+SM_CAP_TOP-2.9,4),
+         cone(DECK,x,y,z+SM_THREAD_H,z+SM_THREAD_H+1.2,SM_THREAD_D,4), cyl(DECK,x,y,z+.01,z+SM_THREAD_H,SM_THREAD_D), nut,
+         cyl(DECK,x,y,z-SM_COLLAR_H,z-.01,SM_COLLAR_D), cyl(DECK,x,y,z-SM_COLLAR_H-SM_BASE[1],z-SM_COLLAR_H,SM_BASE[0])]
+         + [box(DECK,x+a*1.5-.5,x+a*1.5+.5,y-.25,y+.25,z-SM_COLLAR_H-SM_BASE[1]-SM_LUG,z-SM_COLLAR_H-SM_BASE[1]+.5) for a in SIGNS])
+    smalls.append(sw)
+for sw,n in zip(smalls, ("Coin","Start","P1","P2")): mock("Small_Switch_"+n, sw, (.1,.45,.3))
+for b,n,c in zip(big, "ABCD", ((.85,.16,.1),(1,.76,.13),(.17,.6,.3),(.2,.2,.23))): mock("Big_Button_"+n, b, c)
+mock("Pico", wbox(-25.5,25.5,161.5,182.5,8.1,12), (.1,.5,.3))
+mock("Joystick", box(DECK,x0-19,x0+19,y0-19,y0+19,jb,jz).fuse(box(DECK,x0-8.5,x0+8.5,y0-8.5,y0+8.5,jz,jz+11.5)), (.2,.2,.22))
+
+# ---------------------------------------------------------------- BUILD THE DOCUMENT
+def on_bed(shape, down):
+    s = shape.copy()
+    s.Placement = App.Placement(App.Vector(0,0,0), App.Rotation(down, App.Vector(0,0,-1))).multiply(s.Placement)
+    b = s.BoundBox
+    if b.XLength > 250 or b.YLength > 250:
+        s.Placement = App.Placement(App.Vector(0,0,0), App.Rotation(App.Vector(0,0,1),45)).multiply(s.Placement); b = s.BoundBox
+    s.translate(App.Vector(-(b.XMin+b.XMax)/2, -(b.YMin+b.YMax)/2, -b.ZMin))
+    return s
+
+def build():
+    doc = App.newDocument("ReclinerArcade")
+    g = doc.addObject("App::DocumentObjectGroup", "Printed_Parts")
+    m = doc.addObject("App::DocumentObjectGroup", "Mockups_Do_Not_Print")
+    def show(name, shape, color, group, tr=0):
+        o = doc.addObject("Part::Feature", name); o.Shape = shape; group.addObject(o)
+        if App.GuiUp:
+            o.ViewObject.ShapeColor = tuple(float(c) for c in color); o.ViewObject.Transparency = tr
+    for name, s, down, color, qty in PARTS:
+        show(name, s, color, g)
+    for name, s, color in MOCK: show(name, s, color, m, 30)
+    doc.recompute()
+    msg = []
+    if EXPORT_STL:
+        import MeshPart
+        if not os.path.isdir(EXPORT_DIR): os.makedirs(EXPORT_DIR)
+        for name, s, down, color, qty in PARTS:
+            p = on_bed(s, down); b = p.BoundBox
+            mesh = MeshPart.meshFromShape(Shape=p, LinearDeflection=0.05, AngularDeflection=0.2, Relative=False)
+            b = mesh.BoundBox; mesh.translate(0, 0, -b.ZMin)      # sit exactly on the bed
+            fn = "%s%s.stl" % (name, "_print_%d" % qty if qty > 1 else "")
+            mesh.write(os.path.join(EXPORT_DIR, fn))
+            msg.append("%-28s %5.0f x %3.0f x %3.0f mm" % (fn, b.XLength, b.YLength, b.ZLength))
+        App.Console.PrintMessage("\nSTL files are in " + EXPORT_DIR + "\n" + "\n".join(msg) + "\n")
+    if App.GuiUp:
+        import FreeCADGui as Gui
+        Gui.activeDocument().activeView().viewIsometric(); Gui.SendMsgToActiveView("ViewFit")
+    return doc
+
+if not globals().get("RECLINER_TEST"):
+    build()
