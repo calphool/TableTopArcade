@@ -1,7 +1,8 @@
 # TableTopArcade
 
-A 3D-printable tabletop arcade toy: the **Recliner 7-inch**, a small two-player
-cabinet built around a Raspberry Pi 5 and a 7-inch LCD.
+A 3D-printable tabletop arcade toy: the **Recliner 7-inch**, a small,
+screw-together two-player cabinet built around a Raspberry Pi 5 and a 7-inch
+LCD.
 
 ![Rendered design view](DesignView.png)
 
@@ -9,44 +10,96 @@ cabinet built around a Raspberry Pi 5 and a 7-inch LCD.
 
 | | |
 |---|---|
-| Screen | 7-inch LCD, mounted reclined behind a bezel (touch layer left unplugged) |
-| Controls | 1 joystick, 4 large buttons (A–D), small Coin / Start / P1 / P2 switches |
+| Screen | Waveshare 7inch HDMI LCD (H), tilted back 33°, HDMI socket pointing down (touch left unplugged) |
+| Controls | Adafruit 512 joystick breakout, 4 large panel buttons (A–D), small Coin / Start / P1 / P2 panel switches |
 | Compute | Raspberry Pi 5 with active cooler, NVMe board |
-| Power | Geekworm X1203 power board, 10,000 mAh-class battery pack |
+| Power | Geekworm X1203 power board, battery pack (space for 110 × 60 × 12 mm; pack not yet chosen) |
 | Input controller | Raspberry Pi Pico |
-| Audio | Speaker, sound exits through the base |
+| Audio | Speaker in the base, sound out through floor and side slots |
 | Overall size | 6.9 × 8.2 × 8.7 in |
 
 ## Repository contents
 
 | File | Description |
 |---|---|
-| `ReclinerArcade.FCStd` | FreeCAD model (saved with FreeCAD 1.1) of the cabinet and component mockups |
+| `ReclinerArcade.FCMacro` | FreeCAD macro that builds the whole design and exports print-ready STLs. **This is the source of truth.** |
+| `ReclinerArcade.FCStd` | FreeCAD model produced by the macro, saved with FreeCAD 1.1 |
 | `DesignView.png` | Rendered view of the finished cabinet |
 | `SideView.png` | "7-Inch Fit Check": to-scale side view of the internal layout |
 | `LICENSE` | MIT license |
 
-## The CAD model
+## Building the model
 
-`ReclinerArcade.FCStd` is organized into two groups.
+1. Open FreeCAD (1.1) and run `ReclinerArcade.FCMacro` from **Macro > Macros...**
+2. The macro creates a new document with two groups:
+   - **Printed_Parts**: one object per part to print
+   - **Mockups_Do_Not_Print**: stand-ins for the purchased parts, for checking fit
+3. With `EXPORT_STL = True` (the default), it also writes one STL per printed
+   part to `~/ReclinerArcade`, already turned the right way up for printing,
+   and lists each file's size in the FreeCAD report view.
 
-**Printed_Parts**: the parts to 3D print:
+All sizes are in millimeters. The shapes in the saved `.FCStd` are plain solids
+with no parametric history, so make design changes in the macro and run it
+again rather than editing the `.FCStd`.
 
-- `Base`, `Deck`, `Side_Left`, `Side_Right`, `Bezel`, `Hood`, `Back`, `Tray`
-- `Port_Plate`
-- `Joystick_Bracket`, `Bracket_CoinStart`, `Bracket_P1`, `Bracket_P2`
-- `Ball_Top` (joystick knob)
+### Settings to check before printing
 
-**Mockups_Do_Not_Print**: stand-ins for purchased components, used only to
-check fit:
+The top of the macro holds the settings. Some are marked `** MEASURE **`
+because they're estimates; measure your own parts and update them:
 
-- `Screen`, `HDMI_Plug`
-- `Raspberry_Pi_5`, `NVMe_Board`, `X1203`, `Battery`, `Pico`, `Speaker`
-- `Joystick`, `Big_Button_A`–`D`
-- `Small_Switch_Coin`, `Small_Switch_Start`, `Small_Switch_P1`, `Small_Switch_P2`
+- `SCR_SHIFT_X`, `SCR_SHIFT_S`: where the picture sits on the screen board
+- `SCR_STAND`: front of the screen glass to the front of its circuit board
+- `JOY_H`: underside of the deck to the top of the joystick board
+- `JOY_SHAFT`: the joystick shaft the ball top presses onto
+- `SM_CAP_TOP`: small switch height, collar to top of cap
 
-The parts are stored as plain solids (`Part::Feature`) with no parametric
-history, so dimension changes mean reworking the geometry directly.
+Others are tuned for fit on the printer used so far: `INSERT_HOLE` (4.4),
+`BTN_CLEAR` (1.4), `SM_CLEAR` (1.6) and `GAP` (0.3).
+
+## Printed parts
+
+| Part | Notes |
+|---|---|
+| `Insert_Test` | **Print this first.** Five posts with 4.0–4.8 mm holes (notches count up from 4.0); set `INSERT_HOLE` to the size that holds an insert best |
+| `Base` | Holds the battery, speaker, tray and Pico; vents, sound slots and recesses for stick-on feet |
+| `Deck` | Control deck with holes for the joystick, buttons and switches |
+| `Side_Left`, `Side_Right` | Side panels |
+| `Bezel` | Screen frame; the screen mounts to its back |
+| `Hood` | Title panel and top |
+| `Back` | Back panel with vent slots |
+| `Tray` | Electronics tray over the battery, carries the Pi 5 / X1203 stack |
+| `Port_Plate` | Blank rear plate: cut your own openings for the ports you use |
+| `Joystick_Bracket` | Holds the joystick board under the deck |
+| `Bracket_CoinStart`, `Bracket_P1`, `Bracket_P2` | Hold the small switches up under the deck |
+| `Ball_Top` | Joystick knob, presses onto the shaft |
+
+## Hardware
+
+Every case screw is M3 and threads into an **M3 × D5 × L4 brass heat-set
+insert** (39 inserts in total). Screws never cut threads into the printed
+plastic.
+
+| Screw | Qty | Used for |
+|---|---|---|
+| M3 × 10 flat head | 19 | bezel 4, deck 5, hood 4, back 4, port plate 2 |
+| M3 × 6 pan head | 6 | small switch brackets (up into the deck) |
+| M3 × 8 pan head | 10 | screen 4, tray 4, joystick bracket 2 |
+| M3 × 12 pan head | 4 | side panels, from underneath the base |
+
+Also needed: M2.5 spacers and screws for the Pi / X1203 stack, and four
+M2 × 5 screws for the Pico.
+
+Press each insert in from the face the screw comes from, before assembly.
+
+## Assembly order
+
+1. Side panels onto the base
+2. Battery, speaker, the tray with the Pi stack, and the Pico
+3. Screen onto the bezel, plug in its cables, then the bezel into the case
+4. The four big buttons (nuts underneath), the small switches in their
+   brackets, and the joystick onto the deck; then the deck onto the base
+5. Hood
+6. Back panel and port plate
 
 ## Internal layout
 
@@ -57,18 +110,20 @@ Key layout decisions, from the fit check (part thicknesses are estimates):
 - The electronics stack sits at the back of the base: battery pack on the
   bottom, then the X1203 power board, the Pi 5 with its active cooler, and the
   NVMe board above the cooler.
-- Warm air exits through vents in the back panel.
+- Cool air comes in through side slots in the base; warm air exits through
+  vents in the back panel.
 - The speaker sits in the base between the electronics stack and the screen.
 - The screen connects with a right-angle HDMI cable to clear the base.
 - The joystick and buttons need about 1 in of clearance below the deck.
 
 ## Status
 
-Early design stage. The cabinet and fit check are modeled; not yet in the repo:
+The case is modeled, with fit-check mockups, STL export, hardware list and
+assembly order. Still to do:
 
-- STL/3MF exports and print settings
-- Bill of materials with specific part sources
-- Wiring and assembly instructions
+- Choose the battery pack
+- Measure the parts marked `** MEASURE **` and update the macro
+- Wiring diagram
 - Pico input firmware and Raspberry Pi software setup
 
 ## License
