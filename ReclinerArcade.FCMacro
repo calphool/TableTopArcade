@@ -81,8 +81,10 @@ SM_PROTRUDE = 2.5    # how far the cap stands above the deck
 SM_CLEAR    = 1.6    # added to the cap and thread sizes for their holes (1 mm more than first tried)
 SM_PLATE_T  = 2.5    # bracket thickness; with the nut this must not exceed SM_THREAD_H
 
-# Battery space (length, width, height). The pack itself is still to be chosen.
-BATT        = (110.0, 60.0, 12.0)
+# Battery space (length, width, height): three 18650 cells side by side in a
+# parallel holder, cells lying across the case. The X1203 needs bare (unprotected)
+# cells, wired in parallel only.                                       ** MEASURE ** your holder
+BATT        = (110.0, 60.0, 21.0)
 
 # Raspberry Pi 5 / Geekworm X1203 stack
 PI_HOLES    = (58.0, 49.0)
@@ -90,6 +92,7 @@ PI_SCREW_D  = 2.8
 
 # ---------------------------------------------------------------- SHAPE OF THE CASE
 WALL, FLOOR, DECK_T, BEZ_T, SIDE_T, PANEL_T = 3.0, 3.0, 4.0, 4.0, 5.0, 3.0
+TZ      = 28.0       # underside of the electronics tray: battery top (FLOOR + BATT height) plus about 4 mm
 BASE_H  = 47.0
 F_DECK  = 128.0      # where the control deck starts, measured from the back
 F_FRONT = 208.0
@@ -208,7 +211,7 @@ base = outer.cut(inner)
 SIDE_COLS = [(sx*62, f) for sx in SIGNS for f in (14, 85)]
 TRAY_COLS = [(sx*62, f) for sx in SIGNS for f in (36, 62)]
 addl  = [wcyl(x,f,0,BASE_H,11) for x,f in SIDE_COLS]
-addl += [wcyl(x,f,0,19,9) for x,f in TRAY_COLS]
+addl += [wcyl(x,f,0,TZ,9) for x,f in TRAY_COLS]
 addl += [cyl(DECK,x,y,-70,0,9) for x,y in DECK_SCREWS]
 for sx in SIGNS:                      # posts the bottom of the bezel screws to
     a,b,c = bz(-3,-BEZ_T-.2), bz(-17,-BEZ_T-.2), bz(-3,-17)
@@ -221,7 +224,7 @@ addl += [wcyl(sx*23.5, 172+sf*5.7, 1, 8, 5.2) for sx in SIGNS for sf in SIGNS]  
 addl += [sprism([(1,38),(9.5,38),(9.5,28),(1,19.5)], k(sx*50-4.5), k(sx*50+4.5)) for sx in SIGNS]   # port plate bosses
 base = add(base, [a.common(envelope) for a in addl]).cut(above)
 cuts  = [wcyl(x,f,-1,BASE_H+1,PASS_D).fuse(wcyl(x,f,-1,39,7.0)) for x,f in SIDE_COLS]
-cuts += [wcyl(x,f,8,20,TAP_D) for x,f in TRAY_COLS]
+cuts += [wcyl(x,f,TZ-11,TZ+1,TAP_D) for x,f in TRAY_COLS]
 cuts += [cyl(DECK,x,y,-DECK_T-14,0,TAP_D) for x,y in DECK_SCREWS]
 cuts += [cyl(BEZ,sx*58,-10,-BEZ_T-11,0,TAP_D) for sx in SIGNS]
 cuts += [wcyl(sx*23.5,172+sf*5.7,3.5,9,1.7) for sx in SIGNS for sf in SIGNS]
@@ -317,10 +320,10 @@ back = cut(back, [cyl(BACK,sx*58,z-47,-1,PANEL_T+1,CLEAR_D).fuse(cone(BACK,sx*58
 part("Back", back, dirv(BACK,(0,0,-1)), BODY)
 
 # ---------------------------------------------------------------- ELECTRONICS TRAY (over the battery)
-TZ = 19.0
 tray = wbox(-55,55,8,72,TZ,TZ+3).fuse(wbox(-67,67,29,69,TZ,TZ+3))
 PX, PF = -10.0, 39.0
 ph = [(PX+a*PI_HOLES[0]/2, PF+b*PI_HOLES[1]/2) for a in SIGNS for b in SIGNS]
+tray = cut(tray, [wbox(min(sx*45,sx*56),max(sx*45,sx*56),7,10,TZ-1,TZ+4) for sx in SIGNS])   # notches around the port plate bosses
 tray = add(tray, [wcyl(x,f,TZ,TZ+8,7) for x,f in ph])
 tray = cut(tray, [wcyl(x,f,TZ-1,TZ+9,PI_SCREW_D).fuse(wcyl(x,f,TZ-1,TZ+2.2,5.4)) for x,f in ph] + [wcyl(x,f,TZ-1,TZ+4,PASS_D) for x,f in TRAY_COLS])
 part("Tray", tray, (0,0,-1), GREY)
