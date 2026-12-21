@@ -10,10 +10,10 @@ LCD, decorated with the **Retrocade** sticker set.
 
 | | |
 |---|---|
-| Screen | Waveshare 7inch HDMI LCD (H), tilted back 33°, HDMI socket pointing down (touch left unplugged) |
+| Screen | [Waveshare 7inch HDMI LCD (H)](https://www.waveshare.com/product/raspberry-pi/7inch-hdmi-lcd-h.htm), the plain version, not "with case"; tilted back 33°, HDMI socket pointing down (touch left unplugged) |
 | Controls | Adafruit 512 joystick breakout, 4 large panel buttons (A–D), small Coin / Start / P1 / P2 panel switches |
-| Compute | Raspberry Pi 5 with active cooler, NVMe board |
-| Power | Geekworm X1203 power board, battery pack (space for 110 × 60 × 12 mm; pack not yet chosen) |
+| Compute | Raspberry Pi 5 with Active Cooler, M.2 HAT+ with NVMe SSD |
+| Power | Geekworm X1203 UPS board, 12 V DC supply, 18650 cells in parallel (battery space needs a redesign; see [Battery](#battery-open-issue)) |
 | Input controller | Raspberry Pi Pico |
 | Audio | Speaker in the base, sound out through floor and side slots |
 | Overall size | 6.9 × 8.2 × 8.7 in |
@@ -57,6 +57,37 @@ because they're estimates; measure your own parts and update them:
 Others are tuned for fit on the printer used so far: `INSERT_HOLE` (4.4),
 `BTN_CLEAR` (1.4), `SM_CLEAR` (1.6) and `GAP` (0.3).
 
+## Electronics parts list
+
+| Part | Where to get it | Notes |
+|---|---|---|
+| Screen | [Waveshare 7inch HDMI LCD (H)](https://www.waveshare.com/product/raspberry-pi/7inch-hdmi-lcd-h.htm) | Plain version, not "with case": the bezel holds the bare board by its four mounting holes |
+| Raspberry Pi 5 | [raspberrypi.com](https://www.raspberrypi.com/products/raspberry-pi-5/) | 4 GB is plenty for retro emulation; 8 GB for headroom |
+| Cooler | [Raspberry Pi Active Cooler](https://www.raspberrypi.com/products/active-cooler/) | Official cooler; don't remove it once fitted |
+| NVMe adapter | [Raspberry Pi M.2 HAT+](https://www.raspberrypi.com/products/m2-hat-plus/) | The **standard** HAT+, not the Compact: its 16 mm spacers let it sit above the Active Cooler, and the Compact doesn't fit over the cooler |
+| NVMe SSD | M.2 2230 or 2242, M-key | Bought separately |
+| UPS / power board | [Geekworm X1203](https://geekworm.com/products/X1203), also sold as [SupTronics X1203](https://thepihut.com/collections/raspberry-pi-power-management-hats/products/suptronics-x1203-ups-add-on-for-raspberry-pi-5) | 85 × 68 mm, mounts **under** the Pi and powers it through spring contacts; 5.1 V, up to 5 A out ([wiki](https://wiki.geekworm.com/X1203)) |
+| Power supply | [Geekworm PSU60](https://geekworm.com/products/psu60), 12 V 5 A, 5.5 × 2.1 mm plug | Plugs into the X1203's DC jack (6–18 V; Geekworm recommends at least 12 V 3 A). The alternative is a 5 V ≥ 5 A USB-C supply into the X1203's own USB-C socket. **Never power the Pi through its own USB-C port** while the X1203 is fitted |
+| Battery cells | Panasonic NCR18650B, unprotected, flat-top, e.g. [Battery Bro](https://batterybro.com/products/panasonic-b-ncr18650b-3400mah-4-8a) or [18650 Battery Store](https://www.18650batterystore.com/collections/18650-batteries/products/panasonic-ncr18650b) | Three cells in parallel ≈ 10,000 mAh. Buy from a dedicated battery shop; fake 18650s are common on general marketplaces |
+| Battery holder | Multi-cell 18650 holder with thick leads and an XH2.54 2-pin plug | Geekworm's [X12-A1](https://geekworm.com/products/x12-a1) (4 cells, 93.9 × 77.1 mm) is the official holder but doesn't fit the case as drawn |
+
+### Battery (open issue)
+
+The battery doesn't fit the case yet. The macro reserves 110 × 60 × 12 mm for
+it (`BATT`) under the tray (`TZ = 19`), but the X1203 takes bare 18650 cells,
+which are about 18.5 mm thick lying flat. Geekworm's rules for the X1203:
+
+- Cells connect **in parallel only**; series wiring burns out the board.
+- **Don't use cells with a built-in protection circuit.**
+- Cells plug into the board's XH2.54 battery connectors.
+
+That rules out the slim 10,000 mAh LiPo pouches that would fit the 12 mm space:
+nearly all have a protection board, and a pouch without one is a fire risk.
+
+Planned fix: raise the tray (`TZ`) by about 8–10 mm and lay three 18650 cells
+side by side (about 56 × 65 mm), then check that the taller stack still clears
+the back of the screen.
+
 ## Printed parts
 
 | Part | Notes |
@@ -69,7 +100,7 @@ Others are tuned for fit on the printer used so far: `INSERT_HOLE` (4.4),
 | `Hood` | Title panel and top |
 | `Back` | Back panel with vent slots |
 | `Tray` | Electronics tray over the battery, carries the Pi 5 / X1203 stack |
-| `Port_Plate` | Blank rear plate: cut your own openings for the ports you use |
+| `Port_Plate` | Blank rear plate: cut your own openings for the ports you use, including the X1203's DC power jack |
 | `Joystick_Bracket` | Holds the joystick board under the deck |
 | `Bracket_CoinStart`, `Bracket_P1`, `Bracket_P2` | Hold the small switches up under the deck |
 | `Ball_Top` | Joystick knob, presses onto the shaft |
@@ -88,7 +119,8 @@ plastic.
 | M3 × 12 pan head | 4 | side panels, from underneath the base |
 
 Also needed: M2.5 spacers and screws for the Pi / X1203 stack, and four
-M2 × 5 screws for the Pico.
+M2 × 5 screws for the Pico. The macro assumes about 10 mm between the X1203
+and the Pi; check the height of the spacers you use.
 
 Press each insert in from the face the screw comes from, before assembly.
 
@@ -146,7 +178,8 @@ Key layout decisions, from the fit check (part thicknesses are estimates):
 The case is modeled, with fit-check mockups, STL export, hardware list and
 assembly order. Still to do:
 
-- Choose the battery pack
+- Redesign the battery space for 18650 cells (see [Battery](#battery-open-issue))
+- Find which edge the X1203's DC jack is on, for the port plate opening
 - Measure the parts marked `** MEASURE **` and update the macro
 - Wiring diagram
 - Pico input firmware and Raspberry Pi software setup
