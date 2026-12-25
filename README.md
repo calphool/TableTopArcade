@@ -27,6 +27,7 @@ LCD, decorated with the **Retrocade** sticker set.
 | `ConceptView.jpg` | Concept view of the finished cabinet with Retrocade artwork |
 | `Retrocade stickers.pdf` | Printable sticker set for the sides, bezel, control deck and marquee |
 | `SideView.png` | "7-Inch Fit Check": to-scale side view of the internal layout |
+| `retrocade_pico_wiring.png` | Wiring diagram for the joystick and buttons to the Pico |
 | `tools/sideview.py` | Redraws `SideView.png` from the macro: `freecadcmd -c "exec(open('tools/sideview.py').read())"` |
 | `LICENSE` | MIT license |
 
@@ -176,6 +177,33 @@ the FreeCAD model. Key layout decisions (part thicknesses are estimates):
 - The screen connects with a right-angle HDMI cable to clear the base.
 - The joystick and buttons need about 1 in of clearance below the deck.
 
+## Controls wiring
+
+![Pico wiring diagram](retrocade_pico_wiring.png)
+
+The Pico reads the controls and connects to the Pi 5 over its micro-USB port.
+
+| Control | Pico pin |
+|---|---|
+| Joystick VRx | GP26 (ADC0) |
+| Joystick VRy | GP27 (ADC1) |
+| Joystick +5V pin | 3V3 |
+| Joystick GND | AGND |
+| P1 | GP2 |
+| Coin | GP3 |
+| Start | GP4 |
+| A (bottom) | GP16 |
+| B (right) | GP17 |
+| C (left) | GP18 |
+| D (top) | GP19 |
+| P2 | GP20 |
+
+- Power the joystick from 3V3, not 5 V. Its outputs then stay within the
+  range the Pico's ADC pins accept.
+- Each button connects between its GPIO pin and ground. One ground wire runs
+  through every button to a Pico GND pin, so the firmware uses the internal
+  pull-ups and reads a press as low.
+
 ## Status
 
 The case is modeled, with fit-check mockups, STL export, hardware list and
@@ -184,7 +212,7 @@ assembly order. Still to do:
 - Choose a 3-cell 18650 holder and check it against `BATT`
 - Find which edge the X1203's DC jack is on, for the port plate opening
 - Measure the parts marked `** MEASURE **` and update the macro
-- Wiring diagram
+- Power wiring diagram (X1203, battery, Pi 5, screen)
 - Pico input firmware and Raspberry Pi software setup
 
 ## License
