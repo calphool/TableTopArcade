@@ -64,7 +64,7 @@ Others are tuned for fit on the printer used so far: `INSERT_HOLE` (4.4),
 
 | Part | Where to get it | Notes |
 |---|---|---|
-| Screen | [Waveshare 7inch HDMI LCD (H)](https://www.waveshare.com/product/raspberry-pi/7inch-hdmi-lcd-h.htm) | Plain version, not "with case": the bezel holds the bare board by its four mounting holes |
+| Screen | [Waveshare 7inch HDMI LCD (H)](https://www.waveshare.com/product/raspberry-pi/7inch-hdmi-lcd-h.htm) ([Amazon](https://www.amazon.com/dp/B07P8P3X6M)) | Plain version, not "with case": the bezel holds the bare board by its four mounting holes |
 | Raspberry Pi 5 | [raspberrypi.com](https://www.raspberrypi.com/products/raspberry-pi-5/) | 4 GB is plenty for retro emulation; 8 GB for headroom |
 | Cooler | [Raspberry Pi Active Cooler](https://www.raspberrypi.com/products/active-cooler/) | Official cooler; don't remove it once fitted |
 | NVMe adapter | [Geekworm X1001](https://wiki.geekworm.com/X1001) ([Amazon](https://www.amazon.com/dp/B0CPPGGDQT)) | Mounts **on top** of the Pi on 17 mm spacers, over the Active Cooler; Geekworm lists it as compatible with the X1203. Connects by a 30 mm PCIe ribbon and draws up to 5 W through it; an XH2.54 socket takes extra 5 V if the SSD needs more |
@@ -73,7 +73,7 @@ Others are tuned for fit on the printer used so far: `INSERT_HOLE` (4.4),
 | Power supply | [Geekworm PSU60](https://geekworm.com/products/psu60), 12 V 5 A, 5.5 × 2.1 mm plug | Plugs into the X1203's DC jack (6–18 V; Geekworm recommends at least 12 V 3 A). The alternative is a 5 V ≥ 5 A USB-C supply into the X1203's own USB-C socket. **Never power the Pi through its own USB-C port** while the X1203 is fitted |
 | Battery cells | Panasonic NCR18650B, unprotected, flat-top, e.g. [Battery Bro](https://batterybro.com/products/panasonic-b-ncr18650b-3400mah-4-8a) or [18650 Battery Store](https://www.18650batterystore.com/collections/18650-batteries/products/panasonic-ncr18650b) | Four cells in parallel ≈ 13,400 mAh. Buy from a dedicated battery shop; fake 18650s are common on general marketplaces |
 | Battery holder | [Geekworm X12-A1](https://geekworm.com/products/x12-a1) ([wiki](https://wiki.geekworm.com/X12-A1)) | Geekworm's holder for the X1203: four cells in parallel on a 93.9 × 77.1 mm board. Four parallel XH2.54 sockets connect it to the X1203 and to more X12-A1 boards for extra capacity (stacking needs Geekworm's X12-A1 stacking kit). Comes with XH2.54 cables and M2.5 hardware. Screws to four posts on the floor of the base |
-| Speaker | Small enclosed cone speaker, about 4–8 Ω and 2–3 W, up to 100 × 16 × 40 mm | Plugs into the screen's speaker header; no separate amplifier. Stands upright in front of the battery; the space can't be any deeper or taller without hitting the screen and HDMI plug |
+| Speaker | Small enclosed cone speaker, 8 Ω, about 2–5 W, up to 100 × 16 × 40 mm | Plugs into the screen's speaker header; no separate amplifier. Stands upright in front of the battery; the space can't be any deeper or taller without hitting the screen and HDMI plug |
 
 ### Battery
 
@@ -118,9 +118,11 @@ Both outputs work only when the screen is fed over HDMI. On the Pi, set the
 audio output to HDMI; it's usually the default with no other audio device
 attached.
 
-Waveshare doesn't give the header's connector type, its pinout or the speaker
-impedance it expects, and one table on the product page marks the plain
-version as having no speaker output. Check the connector and its pin labels
+Waveshare's Amazon listing shows the screen with an 8 Ω 5 W speaker (not
+included), so an 8 Ω speaker is the safe choice. Waveshare doesn't give the
+header's connector type or pinout, and one table on its product page marks
+the plain version as having no speaker output, although the Amazon listing
+and the manual both list the speaker connector. Check the connector and its pin labels
 on the back of the board before buying a speaker. The speaker space in the
 base sits just below the back of the screen, so the lead is short. The back
 panel is the fallback if a bigger speaker is needed.
