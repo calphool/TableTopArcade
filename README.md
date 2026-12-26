@@ -15,7 +15,7 @@ LCD, decorated with the **Retrocade** sticker set.
 | Compute | Raspberry Pi 5 with Active Cooler, Geekworm X1001 with NVMe SSD |
 | Power | Geekworm X1203 UPS board, 12 V DC supply, Geekworm X12-A1 holder with four 18650 cells in parallel (about 13,400 mAh; see [Battery](#battery)) |
 | Input controller | Raspberry Pi Pico |
-| Audio | Speaker in the base, sound out through floor and side slots |
+| Audio | HDMI audio to the screen's built-in amplifier, which drives a speaker in the base; sound out through floor and side slots (see [Audio](#audio)) |
 | Overall size | 6.9 × 8.2 × 8.7 in |
 
 ## Repository contents
@@ -73,7 +73,7 @@ Others are tuned for fit on the printer used so far: `INSERT_HOLE` (4.4),
 | Power supply | [Geekworm PSU60](https://geekworm.com/products/psu60), 12 V 5 A, 5.5 × 2.1 mm plug | Plugs into the X1203's DC jack (6–18 V; Geekworm recommends at least 12 V 3 A). The alternative is a 5 V ≥ 5 A USB-C supply into the X1203's own USB-C socket. **Never power the Pi through its own USB-C port** while the X1203 is fitted |
 | Battery cells | Panasonic NCR18650B, unprotected, flat-top, e.g. [Battery Bro](https://batterybro.com/products/panasonic-b-ncr18650b-3400mah-4-8a) or [18650 Battery Store](https://www.18650batterystore.com/collections/18650-batteries/products/panasonic-ncr18650b) | Four cells in parallel ≈ 13,400 mAh. Buy from a dedicated battery shop; fake 18650s are common on general marketplaces |
 | Battery holder | [Geekworm X12-A1](https://geekworm.com/products/x12-a1) ([wiki](https://wiki.geekworm.com/X12-A1)) | Geekworm's holder for the X1203: four cells in parallel on a 93.9 × 77.1 mm board. Four parallel XH2.54 sockets connect it to the X1203 and to more X12-A1 boards for extra capacity (stacking needs Geekworm's X12-A1 stacking kit). Comes with XH2.54 cables and M2.5 hardware. Screws to four posts on the floor of the base |
-| Speaker | Small enclosed speaker, up to 100 × 16 × 40 mm | Stands upright in front of the battery; the space can't be any deeper or taller without hitting the screen and HDMI plug |
+| Speaker | Small enclosed cone speaker, about 4–8 Ω and 2–3 W, up to 100 × 16 × 40 mm | Plugs into the screen's speaker header; no separate amplifier. Stands upright in front of the battery; the space can't be any deeper or taller without hitting the screen and HDMI plug |
 
 ### Battery
 
@@ -101,6 +101,29 @@ Geekworm's rules for the X1203:
 
 That rules out slim LiPo pouches: nearly all have a protection board, and a
 pouch without one is a fire risk.
+
+### Audio
+
+The Pi 5 has no analog audio output. It sends sound over the HDMI cable, and
+the screen plays it. According to Waveshare's
+[manual](https://files.waveshare.com/upload/5/58/7inch_HDMI_LCD_%28H%29_User_Manual.pdf)
+and product page, the plain 7inch HDMI LCD (H) has:
+
+- a 4-pin speaker header on the back of the board (the "with case" version
+  doesn't list it);
+- a built-in amplifier, rated at up to 2.6 W per channel;
+- a 3.5 mm headphone jack.
+
+Both outputs work only when the screen is fed over HDMI. On the Pi, set the
+audio output to HDMI; it's usually the default with no other audio device
+attached.
+
+Waveshare doesn't give the header's connector type, its pinout or the speaker
+impedance it expects, and one table on the product page marks the plain
+version as having no speaker output. Check the connector and its pin labels
+on the back of the board before buying a speaker. The speaker space in the
+base sits just below the back of the screen, so the lead is short. The back
+panel is the fallback if a bigger speaker is needed.
 
 ## Printed parts
 
