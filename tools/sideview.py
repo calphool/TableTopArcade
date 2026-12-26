@@ -100,8 +100,8 @@ L = -142
 e = ext("NVMe");    label("NVMe board", "Geekworm X1001, above the cooler", L, 128, e.x0+10, (e.y0+e.y1)/2, lx=-48, lz=126)
 e = ext("Pi");      label("Raspberry Pi 5", "With Active Cooler", L, 100, e.x0+10, (e.y0+e.y1)/2, lx=-48, lz=98)
 e = ext("X1203");   label("Power board", "Geekworm X1203", L, 72, e.x0+12, (e.y0+e.y1)/2, lx=-48, lz=70)
-e = ext("Tray");    label("Tray", "Raised to 28 mm", L, 44, e.x0+30, (e.y0+e.y1)/2, lx=-48, lz=42)
-e = ext("Battery"); label("Battery pack", "Three 18650 cells, 21 mm tall", L, 16, e.x0+10, (e.y0+e.y1)/2, lx=-48, lz=14)
+e = ext("Tray");    label("Tray", "Raised to 31 mm", L, 44, e.x0+30, (e.y0+e.y1)/2, lx=-48, lz=42)
+e = ext("Battery"); label("Battery pack", "Geekworm X12-A1, four 18650 cells", L, 16, e.x0+10, (e.y0+e.y1)/2, lx=-48, lz=14)
 
 # Warm air
 ax.text(L, 156, "Warm air out\nthe back", ha="left", va="bottom", fontsize=15, fontweight="bold", color="#1C5A85", family="DejaVu Sans", zorder=21, linespacing=1.3)
@@ -123,7 +123,7 @@ ax.text(104, -55, "8.2 in deep", ha="center", va="top", fontsize=15, fontweight=
 
 # Title
 ax.text(X1-8, Y1-14, "7-INCH FIT CHECK", ha="right", va="top", fontsize=40, fontweight="heavy", color=INK, family="DejaVu Sans")
-ax.text(X1-8, Y1-36, "Side section, drawn to scale from the FreeCAD model.\nTray raised for three 18650 cells. Part thicknesses are estimates.",
+ax.text(X1-8, Y1-36, "Side section, drawn to scale from the FreeCAD model.\nTray raised for the X12-A1 battery. Part thicknesses are estimates.",
         ha="right", va="top", fontsize=14, color=INK, family="DejaVu Sans", linespacing=1.4)
 
 fig.savefig(out, dpi=DPI, facecolor=BG)

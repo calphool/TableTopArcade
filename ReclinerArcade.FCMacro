@@ -81,10 +81,18 @@ SM_PROTRUDE = 2.5    # how far the cap stands above the deck
 SM_CLEAR    = 1.6    # added to the cap and thread sizes for their holes (1 mm more than first tried)
 SM_PLATE_T  = 2.5    # bracket thickness; with the nut this must not exceed SM_THREAD_H
 
-# Battery space (length, width, height): three 18650 cells side by side in a
-# parallel holder, cells lying across the case. The X1203 needs bare (unprotected)
-# cells, wired in parallel only.                                       ** MEASURE ** your holder
-BATT        = (110.0, 60.0, 21.0)
+# Battery: Geekworm X12-A1, four 18650 cells in parallel on one board, lying on the
+# floor with the cells running front to back and its four XH2.54 sockets on the left.
+# The X1203 needs bare (unprotected) cells, wired in parallel only.
+X12_PCB     = (93.9, 77.1)   # board: across the case, front to back
+X12_HOLES   = (86.9, 61.5)   # M2.5 holes, center to center; 3.5 mm in from the sides and front edge
+X12_H       = 23.0   # underside of the board to the top of the cell holders   ** MEASURE **
+X12_STAND   = 3.0    # posts the board screws to; clears the solder pins underneath
+X12_F       = 10.0   # back edge of the board, measured from the back (clears the port plate bosses)
+
+# Speaker: stands upright just in front of the battery, under the bottom of the screen.
+SPK         = (100.0, 16.0, 40.0)   # largest speaker that fits: width, depth, height
+SPK_F       = 89.5   # back face of the speaker, measured from the back
 
 # Raspberry Pi 5 / Geekworm X1203 stack
 PI_HOLES    = (58.0, 49.0)
@@ -92,7 +100,7 @@ PI_SCREW_D  = 2.8
 
 # ---------------------------------------------------------------- SHAPE OF THE CASE
 WALL, FLOOR, DECK_T, BEZ_T, SIDE_T, PANEL_T = 3.0, 3.0, 4.0, 4.0, 5.0, 3.0
-TZ      = 28.0       # underside of the electronics tray: battery top (FLOOR + BATT height) plus about 4 mm
+TZ      = FLOOR + X12_STAND + X12_H + 2.0   # underside of the electronics tray: 2 mm over the battery
 BASE_H  = 47.0
 F_DECK  = 128.0      # where the control deck starts, measured from the back
 F_FRONT = 208.0
@@ -216,10 +224,12 @@ addl += [cyl(DECK,x,y,-70,0,9) for x,y in DECK_SCREWS]
 for sx in SIGNS:                      # posts the bottom of the bezel screws to
     a,b,c = bz(-3,-BEZ_T-.2), bz(-17,-BEZ_T-.2), bz(-3,-17)
     addl.append(sprism([a,c,(c[0],1),(b[0],1),b], k(min(sx*54,sx*62)), k(max(sx*54,sx*62))))
-L, W_, H_ = BATT
-addl += [wbox(-50,50,6+W_+1,6+W_+3,1,10)] + [wbox(min(sx*(L/2+.8),sx*(L/2+2.3)),max(sx*(L/2+.8),sx*(L/2+2.3)),44,54,1,10) for sx in SIGNS]
-addl += [wbox(-50,50,73.6,75.6,1,14), wbox(-50,50,97.8,99.8,1,14)]                        # speaker fence
-addl += [wbox(min(sx*50.8,sx*52.8),max(sx*50.8,sx*52.8),76,97.5,1,14) for sx in SIGNS]
+BW, BD = X12_PCB
+BATT_H = [(sx*X12_HOLES[0]/2, X12_F+BD-3.5-b) for sx in SIGNS for b in (0, X12_HOLES[1])]    # X12-A1 mounting holes
+addl += [wcyl(x,f,0,FLOOR+X12_STAND,6) for x,f in BATT_H]
+S, (SW, SD, SH) = SPK_F, SPK
+addl += [wbox(-SW/2,SW/2,S-1.8,S-.3,1,14), wbox(-SW/2,SW/2,S+SD+.6,S+SD+2.6,1,14)]        # speaker fence
+addl += [wbox(min(sx*(SW/2+.8),sx*(SW/2+2.8)),max(sx*(SW/2+.8),sx*(SW/2+2.8)),S-.2,S+SD+.3,1,14) for sx in SIGNS]
 addl += [wcyl(sx*23.5, 172+sf*5.7, 1, 8, 5.2) for sx in SIGNS for sf in SIGNS]             # Raspberry Pi Pico
 addl += [sprism([(1,38),(9.5,38),(9.5,28),(1,19.5)], k(sx*50-4.5), k(sx*50+4.5)) for sx in SIGNS]   # port plate bosses
 base = add(base, [a.common(envelope) for a in addl]).cut(above)
@@ -230,9 +240,10 @@ cuts += [cyl(BEZ,sx*58,-10,-BEZ_T-11,0,TAP_D) for sx in SIGNS]
 cuts += [wcyl(sx*23.5,172+sf*5.7,3.5,9,1.7) for sx in SIGNS for sf in SIGNS]
 cuts += [wbox(-44,44,-1,WALL+.5,22,60)]
 cuts += [Part.makeCylinder(TAP_D/2, 10, V(sx*50,-1,32), App.Vector(0,-1,0)) for sx in SIGNS]
-cuts += [wbox(-41+i*10,-36+i*10,102,113,-1,FLOOR+1) for i in range(8)]                     # sound, floor
+cuts += [wcyl(x,f,1,FLOOR+X12_STAND+1,2.2) for x,f in BATT_H]                               # M2.5 screws, self-tapping
+cuts += [wbox(-41+i*10,-36+i*10,S+SD+4.8,S+SD+15.8,-1,FLOOR+1) for i in range(8)]               # sound, floor
 for sx in SIGNS:
-    cuts += [wbox(min(sx*60,sx*80),max(sx*60,sx*80),101+i*5,103.5+i*5,14,36) for i in range(5)]  # sound, sides
+    cuts += [wbox(min(sx*60,sx*80),max(sx*60,sx*80),S+SD+3.8+i*5,S+SD+6.3+i*5,14,36) for i in range(5)]  # sound, sides
     cuts += [wbox(min(sx*70,sx*80),max(sx*70,sx*80),25+i*7,28+i*7,24,40) for i in range(7)]      # cool air in
 cuts += [wcyl(x,f,-1,1,13) for x,f in [(-62,50),(62,50),(-70,180),(70,180)]]               # stick-on feet
 base = cut(base, cuts)
@@ -389,11 +400,11 @@ for x,y in scr_h: pcb = pcb.fuse(box(BEZ,*(sorted((x-4.6*(1 if x>0 else -1)*-1, 
 parts_back = box(BEZ,bx-50,bx+50,b0-80,b0+80,pf-9,pf-2)
 mock("Screen", glass.cut([cyl(BEZ,x,y,pf-1,0,8.2) for x,y in scr_h]).fuse(pcb).fuse(parts_back), (.12,.35,.75))
 mock("HDMI_Plug", box(BEZ,25,48,b0-82.5-28,b0-82.5,pf-12,pf-2), (.7,.7,.72))
-mock("Battery", wbox(-L/2,L/2,6,6+W_,FLOOR+.2,FLOOR+.2+H_), (.95,.45,.1))
+mock("Battery", wbox(-BW/2,BW/2,X12_F,X12_F+BD,FLOOR+X12_STAND,FLOOR+X12_STAND+X12_H), (.95,.45,.1))
 mock("X1203", wbox(-42.5,42.5,PF-34,PF+34,TZ+8.1,TZ+16), (.4,.25,.6))
 mock("Raspberry_Pi_5", wbox(-42.5,42.5,PF-28,PF+28,TZ+18,TZ+36), (.1,.5,.3))
 mock("NVMe_Board", wbox(-42.5,42.5,PF-28,PF+28,TZ+37,TZ+42), (.1,.1,.1))
-mock("Speaker", wbox(-50,50,76.2,97.2,FLOOR+.1,FLOOR+45.1), (.4,.4,.42))
+mock("Speaker", wbox(-SW/2,SW/2,SPK_F,SPK_F+SD,FLOOR+.1,FLOOR+.1+SH), (.4,.4,.42))
 def hexnut(x, y, z0, z1):
     a = [math.radians(60*i) for i in range(6)]
     return prism([(x+BTN_NUT_D/2*math.cos(t), y+BTN_NUT_D/2*math.sin(t)) for t in a], z0, z1, DECK)
