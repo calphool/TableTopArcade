@@ -13,7 +13,7 @@ LCD, decorated with the **Retrocade** sticker set.
 | Screen | [Waveshare 7inch HDMI LCD (H)](https://www.waveshare.com/product/raspberry-pi/7inch-hdmi-lcd-h.htm), the plain version, not "with case"; tilted back 33°, HDMI socket pointing down (touch left unplugged) |
 | Controls | Adafruit 512 joystick breakout, 4 large panel buttons (A–D), small Coin / Start / P1 / P2 panel switches |
 | Compute | Raspberry Pi 5 with Active Cooler, Geekworm X1001 with NVMe SSD |
-| Power | Geekworm X1203 UPS board, 12 V DC supply, three 18650 cells in parallel (about 10,000 mAh; see [Battery](#battery)) |
+| Power | Geekworm X1203 UPS board, 12 V DC supply, Geekworm X12-A1 holder with four 18650 cells in parallel (about 13,400 mAh; see [Battery](#battery)) |
 | Input controller | Raspberry Pi Pico |
 | Audio | Speaker in the base, sound out through floor and side slots |
 | Overall size | 6.9 × 8.2 × 8.7 in |
@@ -70,16 +70,24 @@ Others are tuned for fit on the printer used so far: `INSERT_HOLE` (4.4),
 | NVMe SSD | M.2 M-key, 2230 to 2280 | Bought separately. The X1001 takes all four lengths; 2230 or 2242 keeps the drive well inside the Pi's footprint |
 | UPS / power board | [Geekworm X1203](https://geekworm.com/products/X1203), also sold as [SupTronics X1203](https://thepihut.com/collections/raspberry-pi-power-management-hats/products/suptronics-x1203-ups-add-on-for-raspberry-pi-5) | 85 × 68 mm, mounts **under** the Pi and powers it through spring contacts; 5.1 V, up to 5 A out ([wiki](https://wiki.geekworm.com/X1203)) |
 | Power supply | [Geekworm PSU60](https://geekworm.com/products/psu60), 12 V 5 A, 5.5 × 2.1 mm plug | Plugs into the X1203's DC jack (6–18 V; Geekworm recommends at least 12 V 3 A). The alternative is a 5 V ≥ 5 A USB-C supply into the X1203's own USB-C socket. **Never power the Pi through its own USB-C port** while the X1203 is fitted |
-| Battery cells | Panasonic NCR18650B, unprotected, flat-top, e.g. [Battery Bro](https://batterybro.com/products/panasonic-b-ncr18650b-3400mah-4-8a) or [18650 Battery Store](https://www.18650batterystore.com/collections/18650-batteries/products/panasonic-ncr18650b) | Three cells in parallel ≈ 10,000 mAh. Buy from a dedicated battery shop; fake 18650s are common on general marketplaces |
-| Battery holder | 3-cell parallel 18650 holder with thick leads and an XH2.54 2-pin plug | Must fit in 110 × 60 × 21 mm. Geekworm's [X12-A1](https://geekworm.com/products/x12-a1) (4 cells, 93.9 × 77.1 mm) is the official holder but doesn't fit |
+| Battery cells | Panasonic NCR18650B, unprotected, flat-top, e.g. [Battery Bro](https://batterybro.com/products/panasonic-b-ncr18650b-3400mah-4-8a) or [18650 Battery Store](https://www.18650batterystore.com/collections/18650-batteries/products/panasonic-ncr18650b) | Four cells in parallel ≈ 13,400 mAh; four more cells for each extra X12-A1. Buy from a dedicated battery shop; fake 18650s are common on general marketplaces |
+| Battery holder | [Geekworm X12-A1](https://geekworm.com/products/x12-a1) ([wiki](https://wiki.geekworm.com/X12-A1)) | Geekworm's holder for the X1203: four cells in parallel on a 93.9 × 77.1 mm board. Four parallel XH2.54 sockets connect it to the X1203 and to more X12-A1 boards for extra capacity (stacking needs Geekworm's X12-A1 stacking kit). Comes with XH2.54 cables and M2.5 hardware. **Doesn't fit the current model yet**: see [Battery](#battery) |
 
 ### Battery
 
-The battery is three 18650 cells side by side in a parallel holder, lying on
-the floor of the base under the electronics tray. The macro reserves
-110 × 60 × 21 mm for it (`BATT`) and puts the tray's underside at 28 mm
-(`TZ`), leaving about 4 mm above the pack. Measure your holder and adjust
-`BATT` and `TZ` together if it's taller.
+The battery is a Geekworm X12-A1: four 18650 cells in parallel on one board,
+which lies on the floor of the base under the electronics tray. More X12-A1
+boards can be connected in parallel through their XH2.54 sockets for more
+run time, if there's room.
+
+**The model doesn't fit the X12-A1 yet.** The macro still reserves
+110 × 60 × 21 mm (`BATT`) for a three-cell holder, with the tray's underside
+at 28 mm (`TZ`). The X12-A1's board is 93.9 × 77.1 mm. Laid with its long side
+across the case, it needs 77.1 mm front to back, but the base has only about
+64 mm between the port plate bosses at the back and the speaker fence. The
+base needs about 14 mm more depth there, for example by moving the speaker
+forward. Geekworm doesn't publish the height with cells fitted, so measure
+it and set `BATT` and `TZ` together.
 
 Geekworm's rules for the X1203:
 
@@ -169,8 +177,8 @@ the FreeCAD model. Key layout decisions (part thicknesses are estimates):
 
 - The electronics stack sits at the back of the base: battery pack on the
   bottom, then the X1203 power board, the Pi 5 with its active cooler, and the
-  NVMe board above the cooler. The tray sits at 28 mm to clear the three
-  18650 cells.
+  NVMe board above the cooler. The tray sits at 28 mm to clear the battery.
+  The drawing still shows the older three-cell battery space, not the X12-A1.
 - Cool air comes in through side slots in the base; warm air exits through
   vents in the back panel.
 - The speaker sits in the base between the electronics stack and the screen.
@@ -209,7 +217,7 @@ The Pico reads the controls and connects to the Pi 5 over its micro-USB port.
 The case is modeled, with fit-check mockups, STL export, hardware list and
 assembly order. Still to do:
 
-- Choose a 3-cell 18650 holder and check it against `BATT`
+- Rework the base to fit the X12-A1 (about 14 mm more depth behind the speaker) and update `BATT`, `TZ` and the side view
 - Find which edge the X1203's DC jack is on, for the port plate opening
 - Measure the parts marked `** MEASURE **` and update the macro
 - Power wiring diagram (X1203, battery, Pi 5, screen)
