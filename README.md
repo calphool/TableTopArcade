@@ -143,6 +143,7 @@ panel is the fallback if a bigger speaker is needed.
 | `Joystick_Bracket` | Holds the joystick board under the deck |
 | `Bracket_CoinStart`, `Bracket_P1`, `Bracket_P2` | Hold the small switches up under the deck |
 | `Ball_Top` | Joystick knob, presses onto the shaft |
+| `Joystick_Ring` | Dust ring, like an arcade joystick's: lies on the deck around the ball's stem and slides with the stick to hide the hole |
 
 ## Hardware
 
@@ -172,7 +173,8 @@ Press each insert in from the face the screw comes from, before assembly.
 3. Screen onto the bezel, plug in its cables, then the bezel into the case
 4. Apply the deck sticker (see [Stickers](#stickers)), then the four big
    buttons (nuts underneath), the small switches in their brackets, and the
-   joystick onto the deck; then the deck onto the base
+   joystick onto the deck; then the deck onto the base. Lay the joystick ring
+   over the hole before pressing on the ball top
 5. Hood
 6. Back panel and port plate
 

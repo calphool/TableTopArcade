@@ -54,6 +54,10 @@ JOY_H       = 13.0   # underside of deck to top of joystick board      ** MEASUR
 JOY_HOLE_D  = 22.0   # opening in the deck
 JOY_SHAFT   = (3.3, 4.3)  # shaft the ball top presses onto            ** MEASURE **
 BALL_D      = 16.0
+BALL_STEM_D = 9.0    # stem under the ball, the part of the stick that passes through the deck
+JOY_RING_D  = 38.0   # ring that rides on the stem and covers the deck hole as the stick moves
+JOY_RING_T  = 1.6
+JOY_RING_CLEAR = 0.6 # added to the stem for the ring's hole
 
 # The four big buttons: panel switches held by their own hex nut under the deck
 BTN_SHAFT_D = 15.0   # threaded shaft
@@ -376,9 +380,15 @@ part("Bracket_P2", sm_bracket([P2], P2_S), DN, GREY)
 
 # ---------------------------------------------------------------- CAPS AND BALL TOP
 UP = dirv(DECK,(0,0,1))
-ball = put(Part.makeSphere(BALL_D/2, App.Vector(x0,y0,14)), DECK).fuse(cyl(DECK,x0,y0,-4,12,9))
+ball = put(Part.makeSphere(BALL_D/2, App.Vector(x0,y0,14)), DECK).fuse(cyl(DECK,x0,y0,-4,12,BALL_STEM_D))
 ball = ball.cut(box(DECK,x0-JOY_SHAFT[0]/2,x0+JOY_SHAFT[0]/2,y0-JOY_SHAFT[1]/2,y0+JOY_SHAFT[1]/2,-5,4))
 part("Ball_Top", ball, DN, (.85,.16,.1))
+# Dust ring: lies on the deck around the stem, under the ball, and slides with the stick
+# so the hole never shows. The stem moves until it meets the hole's edge, so the ring covers
+# the hole plus that travel, with 1 mm to spare.
+assert JOY_RING_D/2 >= JOY_HOLE_D/2 + (JOY_HOLE_D-BALL_STEM_D)/2 + 1, 'ring too small to cover the hole'
+ring = cyl(DECK,x0,y0,.05,.05+JOY_RING_T,JOY_RING_D).cut(cyl(DECK,x0,y0,-1,JOY_RING_T+1,BALL_STEM_D+JOY_RING_CLEAR))
+part("Joystick_Ring", ring, DN, (.85,.16,.1))
 
 # ---------------------------------------------------------------- INSERT TEST (print this first)
 # Five posts with holes of 4.0, 4.2, 4.4, 4.6 and 4.8 mm; the notches in the base count up from 4.0.
